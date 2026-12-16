@@ -56,6 +56,22 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .top{display:flex;justify-content:space-between;align-items:center}
 .lien{background:none;border:0;color:#c9a227;font-size:14px;cursor:pointer;font-family:inherit}
 select.mini{width:auto;padding:6px;font-size:13px;margin-top:8px}
+.tl{background:#fff;border-radius:12px;padding:8px 10px 4px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.tl-tete{display:flex;align-items:flex-end;height:18px}
+.tl-tete .g{width:44%;font-size:11px;color:#8a7020;font-weight:700}
+.tl-axe{flex:1;position:relative;height:14px;font-size:10px;color:#999}
+.tl-axe span{position:absolute;transform:translateX(-50%)}
+.tl-row{display:flex;align-items:center;min-height:30px;border-top:1px solid #f0eee8;cursor:pointer}
+.tl-nom{width:44%;display:flex;align-items:baseline;gap:4px;font-size:13px;font-weight:600;padding-right:6px;min-width:0}
+.tl-nom .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.tl-nom .hr{flex:none;font-size:11px;font-weight:700;color:#555}
+.tl-nom.ba .n{color:#cc0000}
+.tl-nom small{font-weight:400;color:#999}
+.tl-piste{flex:1;position:relative;height:20px;background-image:linear-gradient(to right,#ece9df 1px,transparent 1px);background-size:calc(100% / 11) 100%}
+.tl-piste i{position:absolute;top:2px;bottom:2px;border-radius:4px;font-size:10px;color:#fff;font-style:normal;font-weight:700;padding-left:3px;overflow:hidden;white-space:nowrap;line-height:16px}
+.tl-det{font-size:12px;color:#555;padding:2px 0 8px;border-top:0}
+.tl-det a{color:#111;font-weight:600}
+.resume{font-size:13px;color:#555;margin:0 0 8px}
 </style></head><body>
 <header><div class="top"><div><div class="ecole">Auto-école Jérémy Leblanc</div><h1 id="titre">Planning moniteur</h1></div>
 <div><button class="lien" onclick="charger()">↻</button> <button class="lien" id="quit" style="display:none" onclick="quitter()">Sortir</button></div></div></header>
@@ -76,7 +92,7 @@ function mkRun(h){ return new Proxy({}, { get: function(t, k){
 window.google = { script: { run: mkRun({}) } };
 </script>
 <script>
-var CODE = '', D = null, V = { s:0, j:1, f:'Tous' };
+var CODE = '', D = null, V = { s:0, j:1, f:'Tous', vue:'planning', open:'' };
 try { CODE = localStorage.getItem('ajl_code') || ''; } catch (e) {}
 var JC = ['Lun','Mar','Mer','Jeu','Ven','Sam'], JL = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 var H0 = 480, H1 = 1140;
@@ -136,7 +152,19 @@ function rendre(){
     return { l:l, p:l.jours[V.j].split(';').map(function(x){ var a = x.split('-'); return [mn(a[0]), mn(a[1])]; }) };
   }).sort(function(a, b){ return a.p[0][0] - b.p[0][0]; });
 
+  h += '<div class="chips">' + [['planning','Vue planning'],['details','Vue détaillée']].map(function(o){
+    return '<button class="chip' + (V.vue === o[0] ? ' on' : '') + '" onclick="V.vue=&quot;' + o[0] + '&quot;;rendre()">' + o[1] + '</button>'; }).join('') + '</div>';
   if (!ls.length) h += '<div class="vide">Aucun élève disponible le ' + JL[V.j].toLowerCase() + '.</div>';
+  if (ls.length && V.vue === 'planning') {
+    h += '<div class="resume"><b>' + ls.length + ' élève' + (ls.length > 1 ? 's' : '') + '</b> dispo le ' + JL[V.j].toLowerCase() + ' — touche un nom pour le détail</div>';
+    h += '<div class="tl"><div class="tl-tete"><div class="g">Élève</div><div class="tl-axe">';
+    [8,10,12,14,16,18].forEach(function(x){ h += '<span style="left:' + ((x * 60 - H0) / (H1 - H0) * 100) + '%">' + x + 'h</span>'; });
+    h += '</div></div>';
+    plages.concat(journee.map(function(l){ return { l:l, p:null }; })).forEach(function(x){ h += ligneTL(x.l, x.p); });
+    h += '</div>';
+    document.getElementById('app').innerHTML = h;
+    return;
+  }
   if (plages.length) {
     h += '<div class="titre-sec">' + JL[V.j] + ' – créneaux</div><div class="echelle"><span>8h</span><span>10h</span><span>12h</span><span>14h</span><span>16h</span><span>18h</span><span>19h</span></div>';
     plages.forEach(function(x){ h += carte(x.l, x.p); });
@@ -146,6 +174,29 @@ function rendre(){
     journee.forEach(function(l){ h += carte(l, null); });
   }
   document.getElementById('app').innerHTML = h;
+}
+function ligneTL(l, p){
+  var c = D.couleurs[l.moniteur] || '#999', ouvert = V.open === l.nom;
+  var h = '<div class="tl-row" onclick="V.open=(V.open===&quot;' + esc(l.nom) + '&quot;?&quot;&quot;:&quot;' + esc(l.nom) + '&quot;);rendre()">' +
+    '<div class="tl-nom' + (l.ba ? ' ba' : '') + '"><span class="n">' + esc(l.nom) + (l.ba ? ' <small>BA</small>' : '') + (l.source === 'Récurrent' ? ' <small>↻</small>' : '') + '</span>' +
+    '<span class="hr">' + (p ? hh(p[0][0]) : '') + '</span></div><div class="tl-piste">';
+  (p || [[H0, H1]]).forEach(function(x){
+    var a = Math.max(H0, Math.min(H1, x[0])), b = Math.max(H0, Math.min(H1, x[1])), w = (b - a) / (H1 - H0) * 100;
+    h += '<i style="left:' + ((a - H0) / (H1 - H0) * 100) + '%;width:' + Math.max(1.5, w) + '%;background:' + (p ? c : '#6aa84f') + '">' +
+      (p ? '' : 'journée') + '</i>';
+  });
+  h += '</div></div>';
+  if (ouvert) {
+    h += '<div class="tl-det">' + (p ? p.map(function(x){ return hh(x[0]) + '–' + hh(x[1]); }).join(', ') : 'Toute la journée') + ' · ' +
+      esc(l.commune) + (l.etab ? ' · ' + esc(l.etab) : '') + ' · <a href="tel:' + esc(l.tel.replace(/ /g, '')) + '">' + esc(l.tel) + '</a> · <b>' + esc(l.moniteur) + '</b>' +
+      (l.rq ? '<br><i>« ' + esc(l.rq) + ' »</i>' : '');
+    if (D.admin) {
+      h += '<br><select class="mini" onclick="event.stopPropagation()" onchange="changer(this, &quot;' + esc(l.nom) + '&quot;)"><option value="">Changer de moniteur…</option>' +
+        D.moniteurs.filter(function(m){ return m !== 'À attribuer'; }).map(function(m){ return '<option>' + m + '</option>'; }).join('') + '</select>';
+    }
+    h += '</div>';
+  }
+  return h;
 }
 function carte(l, p){
   var c = D.couleurs[l.moniteur] || '#999';
