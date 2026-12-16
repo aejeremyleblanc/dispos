@@ -63,6 +63,9 @@ function sv(k, v){ S[k] = v; }
 
 function rendre(){
   var h = '<div class="err" id="err"></div>';
+  h += '<div style="background:#111;color:#fff;border-left:5px solid #c9a227;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:15px;line-height:1.4">' +
+       '<b style="color:#c9a227">🚗 Plus tu donnes de dispos, plus tu conduis souvent !</b><br>' +
+       'Un changement ? Mets à jour ici, même à la dernière minute, ou préviens ton moniteur.</div>';
   h += '<div class="card"><h2>Moi</h2>';
   h += '<label>Nom et prénom</label><input value="' + esc(S.nom) + '" oninput="sv(&quot;nom&quot;,this.value)" autocomplete="name">';
   h += '<label>Téléphone</label><input type="tel" value="' + esc(S.tel) + '" oninput="sv(&quot;tel&quot;,this.value)" autocomplete="tel">';
