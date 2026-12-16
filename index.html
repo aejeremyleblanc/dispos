@@ -1,0 +1,153 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>Mes disponibilités – Auto-école Jérémy Leblanc</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f4f2ec;color:#1a1a1a;font-size:16px}
+header{background:#111;color:#fff;padding:16px 18px 14px;border-bottom:3px solid #c9a227}
+header .ecole{color:#c9a227;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+header h1{margin:4px 0 0;font-size:21px}
+main{max-width:640px;margin:0 auto;padding:14px 14px 90px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.card h2{margin:0 0 12px;font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:#8a7020}
+label{display:block;font-size:13px;color:#555;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d6d2c4;border-radius:10px;font-size:16px;background:#fff;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#c9a227}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button,.chip{flex:1;padding:11px 8px;border:1px solid #d6d2c4;background:#fff;border-radius:10px;font-size:14px;font-weight:600;color:#444;cursor:pointer;font-family:inherit}
+.seg button.on,.chip.on{background:#111;color:#fff;border-color:#111}
+.seg button.on.vert{background:#6aa84f;border-color:#6aa84f}
+.jour{border-top:1px solid #eee;padding:12px 0}
+.jour:first-of-type{border-top:0;padding-top:0}
+.jour .t{font-weight:700;margin-bottom:8px}
+.jour .t small{font-weight:400;color:#888}
+.plage{display:flex;gap:8px;align-items:center;margin-top:8px}
+.plage input{padding:9px;flex:1;min-width:0}
+.plage span{color:#888}
+.x{border:0;background:#f1e9e9;color:#a33;border-radius:8px;width:40px;height:40px;font-size:18px;flex:none;cursor:pointer}
+.ajout{margin-top:8px;border:1px dashed #c9a227;background:#fffbea;color:#8a7020;border-radius:10px;padding:10px;width:100%;font-weight:600;font-size:14px;cursor:pointer;font-family:inherit}
+.switch{display:flex;align-items:center;gap:12px;cursor:pointer}
+.switch .b{width:50px;height:30px;border-radius:15px;background:#ccc;position:relative;flex:none;transition:.2s}
+.switch .b:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.switch.on .b{background:#c9a227}.switch.on .b:after{left:23px}
+.go{position:fixed;left:0;right:0;bottom:0;padding:12px 14px;background:linear-gradient(transparent,#f4f2ec 30%)}
+.go button{display:block;width:100%;max-width:612px;margin:0 auto;padding:16px;border:0;border-radius:14px;background:#c9a227;color:#111;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+.go button:disabled{opacity:.6}
+.err{background:#fdecea;color:#a33;padding:12px;border-radius:10px;margin-bottom:12px;display:none}
+.ok{text-align:center;padding:30px 16px}
+.ok .big{font-size:54px}
+.muted{color:#777;font-size:13px}
+</style></head><body>
+<header><div class="ecole">Auto-école Jérémy Leblanc</div><h1>Mes disponibilités</h1></header>
+<main id="app"></main>
+<div class="go" id="go"><button id="btn" onclick="envoyer()">Envoyer mes disponibilités</button></div>
+<script>
+var API = "https://script.google.com/macros/s/AKfycbw6d2CPdQz-CREqnNbA-pnbXO8LMkDCFhF1GIX7sYnWV72u5-XhIMpL_25PukL-uag/exec";
+function mkRun(h){ return new Proxy({}, { get: function(t, k){
+  if (k === 'withSuccessHandler') return function(f){ return mkRun({ ok:f, ko:h.ko }); };
+  if (k === 'withFailureHandler') return function(f){ return mkRun({ ok:h.ok, ko:f }); };
+  return function(){
+    var args = Array.prototype.slice.call(arguments);
+    fetch(API, { method:'POST', credentials:'omit', redirect:'follow', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ fn:k, args:args }) })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if (d.ok) { if (h.ok) h.ok(d.result); } else if (h.ko) h.ko(new Error(d.error)); })
+      .catch(function(){ if (h.ko) h.ko(new Error('Connexion impossible, vérifie ta connexion et réessaie.')); });
+  };
+}}); }
+window.google = { script: { run: mkRun({}) } };
+</script><script type="text/plain" id="main">var S = { nom:'', tel:'', commune:'', etab:'', etabNom:'', ba:'Non', sem:C.semaines[0].cle, recur:false, rq:'',
+  jours: C.jours.map(function(){ return { mode:'non', plages:[] }; }) };
+try { var m = JSON.parse(localStorage.getItem('ajl_eleve') || 'null');
+  if (m) { ['nom','tel','commune','etab','etabNom','ba','recur'].forEach(function(k){ if (m[k] !== undefined) S[k] = m[k]; });
+    if (m.jours && m.jours.length === C.jours.length) S.jours = m.jours; } } catch (e) {}
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function sv(k, v){ S[k] = v; }
+
+function rendre(){
+  var h = '<div class="err" id="err"></div>';
+  h += '<div class="card"><h2>Moi</h2>';
+  h += '<label>Nom et prénom</label><input value="' + esc(S.nom) + '" oninput="sv(&quot;nom&quot;,this.value)" autocomplete="name">';
+  h += '<label>Téléphone</label><input type="tel" value="' + esc(S.tel) + '" oninput="sv(&quot;tel&quot;,this.value)" autocomplete="tel">';
+  h += '<label>Commune où j’habite</label><input list="communes" value="' + esc(S.commune) + '" oninput="sv(&quot;commune&quot;,this.value)">';
+  h += '<datalist id="communes">' + C.communes.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
+  h += '<label>Établissement scolaire</label><select onchange="sv(&quot;etab&quot;,this.value)"><option value="">Choisir…</option>';
+  h += C.etabs.map(function(e){ return '<option' + (S.etab === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select>';
+  h += '<label>Nom de l’établissement (facultatif)</label><input value="' + esc(S.etabNom) + '" oninput="sv(&quot;etabNom&quot;,this.value)">';
+  h += '<label>Boîte automatique ?</label><div class="seg">';
+  ['Non','Oui'].forEach(function(v){ h += '<button class="' + (S.ba === v ? 'on' : '') + '" onclick="S.ba=&quot;' + v + '&quot;;rendre()">' + v + '</button>'; });
+  h += '</div></div>';
+
+  h += '<div class="card"><h2>Semaine</h2><div class="seg">';
+  C.semaines.forEach(function(s){ h += '<button class="' + (S.sem === s.cle ? 'on' : '') + '" onclick="S.sem=&quot;' + s.cle + '&quot;;rendre()">' + esc(s.libelle.replace('Semaine du ', 'Du ')) + '</button>'; });
+  h += '</div></div>';
+
+  h += '<div class="card"><h2>Mes disponibilités</h2>';
+  C.jours.forEach(function(j, i){
+    var J = S.jours[i];
+    h += '<div class="jour"><div class="t">' + j + (i === 0 ? ' <small>(exceptionnel)</small>' : '') + '</div><div class="seg">';
+    [['non','Pas dispo',''],['jour','Toute la journée','vert'],['plages','Créneaux','']].forEach(function(o){
+      h += '<button class="' + (J.mode === o[0] ? 'on ' + o[2] : '') + '" onclick="mode(' + i + ',&quot;' + o[0] + '&quot;)">' + o[1] + '</button>';
+    });
+    h += '</div>';
+    if (J.mode === 'plages') {
+      J.plages.forEach(function(p, k){
+        h += '<div class="plage"><input type="time" value="' + esc(p[0]) + '" onchange="heure(' + i + ',' + k + ',0,this.value)"><span>à</span>' +
+             '<input type="time" value="' + esc(p[1]) + '" onchange="heure(' + i + ',' + k + ',1,this.value)">' +
+             '<button class="x" onclick="suppr(' + i + ',' + k + ')">×</button></div>';
+      });
+      h += '<button class="ajout" onclick="ajout(' + i + ')">+ Ajouter un créneau</button>';
+    }
+    h += '</div>';
+  });
+  h += '</div>';
+
+  h += '<div class="card"><div class="switch' + (S.recur ? ' on' : '') + '" onclick="S.recur=!S.recur;rendre()"><div class="b"></div>' +
+       '<div><b>Mêmes dispos chaque semaine</b><div class="muted">Elles seront reprises automatiquement : tu ne reviens que si ça change.</div></div></div></div>';
+  h += '<div class="card"><h2>Remarque</h2><textarea rows="3" placeholder="Facultatif" oninput="sv(&quot;rq&quot;,this.value)">' + esc(S.rq) + '</textarea></div>';
+  document.getElementById('app').innerHTML = h;
+}
+function mode(i, m){ S.jours[i].mode = m; if (m === 'plages' && !S.jours[i].plages.length) S.jours[i].plages.push(['','']); rendre(); }
+function ajout(i){ S.jours[i].plages.push(['','']); rendre(); }
+function suppr(i, k){ S.jours[i].plages.splice(k, 1); if (!S.jours[i].plages.length) S.jours[i].mode = 'non'; rendre(); }
+function heure(i, k, w, v){ S.jours[i].plages[k][w] = v; }
+function erreur(t){ var e = document.getElementById('err'); e.textContent = t; e.style.display = 'block'; window.scrollTo(0, 0); }
+
+function envoyer(){
+  if (!S.nom.trim() || !S.tel.trim() || !S.commune.trim() || !S.etab) return erreur('Remplis ton nom, ton téléphone, ta commune et ton établissement.');
+  var jours = [], pb = '';
+  S.jours.forEach(function(J, i){
+    if (J.mode === 'jour') { jours.push('JOUR'); return; }
+    if (J.mode !== 'plages') { jours.push(''); return; }
+    var ok = J.plages.filter(function(p){ return p[0] && p[1]; });
+    ok.forEach(function(p){ if (p[1] <= p[0]) pb = C.jours[i] + ' : l’heure de fin doit être après l’heure de début.'; });
+    if (!ok.length) pb = C.jours[i] + ' : indique l’heure de début et de fin.';
+    ok.sort(function(a, b){ return a[0] < b[0] ? -1 : 1; });
+    jours.push(ok.map(function(p){ return p[0] + '-' + p[1]; }).join(';'));
+  });
+  if (pb) return erreur(pb);
+  if (!jours.some(function(j){ return j; })) return erreur('Indique au moins une disponibilité.');
+  var b = document.getElementById('btn'); b.disabled = true; b.textContent = 'Envoi…';
+  var d = { nom:S.nom, tel:S.tel, commune:S.commune, etab:S.etab, etabNom:S.etabNom, ba:S.ba, semaine:S.sem, recur:S.recur, rq:S.rq, jours:jours };
+  try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
+  google.script.run.withSuccessHandler(function(r){
+    var sem = C.semaines.filter(function(s){ return s.cle === S.sem; })[0].libelle;
+    document.getElementById('go').style.display = 'none';
+    document.getElementById('app').innerHTML = '<div class="card ok"><div class="big">✅</div><h2>C’est envoyé, merci !</h2>' +
+      '<p>' + esc(sem) + '</p>' + (r.moniteur ? '<p>Ton moniteur : <b>' + esc(r.moniteur) + '</b></p>' : '') +
+      (S.recur ? '<p class="muted">Tes dispos seront reprises automatiquement les semaines suivantes.</p>' : '') +
+      '<button class="ajout" onclick="location.reload()">Remplir une autre semaine</button></div>';
+  }).withFailureHandler(function(e){
+    b.disabled = false; b.textContent = 'Envoyer mes disponibilités'; erreur(e.message || 'Erreur, réessaie.');
+  }).enregistrer(d);
+}
+rendre();
+</script>
+<script>
+document.getElementById('app').innerHTML = '<div class="card" style="text-align:center;color:#999">Chargement…</div>';
+document.getElementById('go').style.display = 'none';
+google.script.run.withSuccessHandler(function(c){
+  window.C = c;
+  document.getElementById('go').style.display = '';
+  var s = document.createElement('script'); s.text = document.getElementById('main').textContent; document.body.appendChild(s);
+}).withFailureHandler(function(e){
+  document.getElementById('app').innerHTML = '<div class="card err" style="display:block">' + e.message + '</div>';
+}).config();
+</script></body></html>

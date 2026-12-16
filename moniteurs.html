@@ -1,0 +1,171 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>Planning moniteurs – Auto-école Jérémy Leblanc</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f4f2ec;color:#1a1a1a;font-size:16px}
+header{background:#111;color:#fff;padding:16px 18px 14px;border-bottom:3px solid #c9a227}
+header .ecole{color:#c9a227;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+header h1{margin:4px 0 0;font-size:21px}
+main{max-width:640px;margin:0 auto;padding:14px 14px 90px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.card h2{margin:0 0 12px;font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:#8a7020}
+label{display:block;font-size:13px;color:#555;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d6d2c4;border-radius:10px;font-size:16px;background:#fff;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#c9a227}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button,.chip{flex:1;padding:11px 8px;border:1px solid #d6d2c4;background:#fff;border-radius:10px;font-size:14px;font-weight:600;color:#444;cursor:pointer;font-family:inherit}
+.seg button.on,.chip.on{background:#111;color:#fff;border-color:#111}
+.seg button.on.vert{background:#6aa84f;border-color:#6aa84f}
+.jour{border-top:1px solid #eee;padding:12px 0}
+.jour:first-of-type{border-top:0;padding-top:0}
+.jour .t{font-weight:700;margin-bottom:8px}
+.jour .t small{font-weight:400;color:#888}
+.plage{display:flex;gap:8px;align-items:center;margin-top:8px}
+.plage input{padding:9px;flex:1;min-width:0}
+.plage span{color:#888}
+.x{border:0;background:#f1e9e9;color:#a33;border-radius:8px;width:40px;height:40px;font-size:18px;flex:none;cursor:pointer}
+.ajout{margin-top:8px;border:1px dashed #c9a227;background:#fffbea;color:#8a7020;border-radius:10px;padding:10px;width:100%;font-weight:600;font-size:14px;cursor:pointer;font-family:inherit}
+.switch{display:flex;align-items:center;gap:12px;cursor:pointer}
+.switch .b{width:50px;height:30px;border-radius:15px;background:#ccc;position:relative;flex:none;transition:.2s}
+.switch .b:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.switch.on .b{background:#c9a227}.switch.on .b:after{left:23px}
+.go{position:fixed;left:0;right:0;bottom:0;padding:12px 14px;background:linear-gradient(transparent,#f4f2ec 30%)}
+.go button{display:block;width:100%;max-width:612px;margin:0 auto;padding:16px;border:0;border-radius:14px;background:#c9a227;color:#111;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+.go button:disabled{opacity:.6}
+.err{background:#fdecea;color:#a33;padding:12px;border-radius:10px;margin-bottom:12px;display:none}
+.ok{text-align:center;padding:30px 16px}
+.ok .big{font-size:54px}
+.muted{color:#777;font-size:13px}
+</style><style>
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chip{flex:none;padding:9px 12px;font-size:13px}
+.chip .n{display:inline-block;min-width:20px;margin-left:4px;padding:1px 6px;border-radius:10px;background:#eee;color:#333;font-size:12px}
+.chip.on .n{background:#c9a227;color:#111}
+.echelle{display:flex;justify-content:space-between;font-size:11px;color:#999;margin:0 2px 6px}
+.el{background:#fff;border-radius:12px;padding:12px 12px 12px 16px;margin-bottom:10px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.07);overflow:hidden}
+.el .bord{position:absolute;left:0;top:0;bottom:0;width:6px}
+.el .h{font-weight:700;font-size:15px}
+.el .nom{font-size:17px;font-weight:700;margin:2px 0}
+.el .nom.ba{color:#cc0000}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;margin-left:6px;vertical-align:middle}
+.ba-b{background:#cc0000;color:#fff}.rec-b{background:#fff3c4;color:#8a7020}
+.piste{position:relative;height:10px;background:#eee;border-radius:5px;margin:8px 0}
+.piste i{position:absolute;top:0;bottom:0;border-radius:5px}
+.info{font-size:13px;color:#555}
+.info a{color:#111;font-weight:600}
+.titre-sec{font-size:13px;font-weight:700;color:#8a7020;text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px}
+.vide{text-align:center;color:#999;padding:30px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.lien{background:none;border:0;color:#c9a227;font-size:14px;cursor:pointer;font-family:inherit}
+select.mini{width:auto;padding:6px;font-size:13px;margin-top:8px}
+</style></head><body>
+<header><div class="top"><div><div class="ecole">Auto-école Jérémy Leblanc</div><h1 id="titre">Planning moniteur</h1></div>
+<div><button class="lien" onclick="charger()">↻</button> <button class="lien" id="quit" style="display:none" onclick="quitter()">Sortir</button></div></div></header>
+<main id="app"></main>
+<script>
+var API = "https://script.google.com/macros/s/AKfycbw6d2CPdQz-CREqnNbA-pnbXO8LMkDCFhF1GIX7sYnWV72u5-XhIMpL_25PukL-uag/exec";
+function mkRun(h){ return new Proxy({}, { get: function(t, k){
+  if (k === 'withSuccessHandler') return function(f){ return mkRun({ ok:f, ko:h.ko }); };
+  if (k === 'withFailureHandler') return function(f){ return mkRun({ ok:h.ok, ko:f }); };
+  return function(){
+    var args = Array.prototype.slice.call(arguments);
+    fetch(API, { method:'POST', credentials:'omit', redirect:'follow', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ fn:k, args:args }) })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if (d.ok) { if (h.ok) h.ok(d.result); } else if (h.ko) h.ko(new Error(d.error)); })
+      .catch(function(){ if (h.ko) h.ko(new Error('Connexion impossible, vérifie ta connexion et réessaie.')); });
+  };
+}}); }
+window.google = { script: { run: mkRun({}) } };
+</script>
+<script>
+var CODE = '', D = null, V = { s:0, j:1, f:'Tous' };
+try { CODE = localStorage.getItem('ajl_code') || ''; } catch (e) {}
+var JC = ['Lun','Mar','Mer','Jeu','Ven','Sam'], JL = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+var H0 = 480, H1 = 1140;
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function mn(t){ var p = t.split(':'); return (+p[0]) * 60 + (+p[1]); }
+function hh(m){ var h = Math.floor(m / 60), x = m % 60; return h + 'h' + (x ? (x < 10 ? '0' : '') + x : ''); }
+
+function login(msg){
+  document.getElementById('quit').style.display = 'none';
+  document.getElementById('app').innerHTML = '<div class="card"><h2>Accès moniteur</h2>' + (msg ? '<div class="err" style="display:block">' + esc(msg) + '</div>' : '') +
+    '<label>Ton code</label><input id="code" inputmode="numeric" type="password" onkeydown="if(event.key===&quot;Enter&quot;)entrer()">' +
+    '<div class="go" style="position:static;background:none;padding:14px 0 0"><button onclick="entrer()">Voir mon planning</button></div></div>';
+}
+function entrer(){ CODE = document.getElementById('code').value.trim(); charger(); }
+function quitter(){ CODE = ''; try { localStorage.removeItem('ajl_code'); } catch (e) {} D = null; login(); }
+function charger(){
+  if (!CODE) return login();
+  document.getElementById('app').innerHTML = '<div class="vide">Chargement…</div>';
+  google.script.run.withSuccessHandler(function(r){
+    if (r.erreur) { CODE = ''; return login(r.erreur); }
+    D = r; try { localStorage.setItem('ajl_code', CODE); } catch (e) {}
+    document.getElementById('titre').textContent = D.admin ? 'Planning de l’équipe' : 'Planning de ' + D.moniteur;
+    document.getElementById('quit').style.display = 'inline';
+    rendre();
+  }).withFailureHandler(function(e){ login(e.message); }).donneesMoniteur(CODE);
+}
+function lignes(s, j){
+  return D.lignes.filter(function(l){ return l.s === s && l.jours[j] && (V.f === 'Tous' || l.moniteur === V.f); });
+}
+function rendre(){
+  var h = '<div class="chips">';
+  D.semaines.forEach(function(s, i){ h += '<button class="chip' + (V.s === i ? ' on' : '') + '" onclick="V.s=' + i + ';rendre()">' + esc(s.replace('Semaine du ', '')) + '</button>'; });
+  h += '</div>';
+  if (D.admin) {
+    h += '<div class="chips">';
+    ['Tous'].concat(D.moniteurs).forEach(function(m){
+      var c = D.couleurs[m];
+      h += '<button class="chip' + (V.f === m ? ' on' : '') + '" onclick="V.f=&quot;' + m + '&quot;;rendre()">' +
+        (c ? '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + c + ';margin-right:5px"></span>' : '') + esc(m) + '</button>';
+    });
+    h += '</div>';
+  }
+  h += '<div class="chips">';
+  JC.forEach(function(j, i){ h += '<button class="chip' + (V.j === i ? ' on' : '') + '" onclick="V.j=' + i + ';rendre()">' + j + '<span class="n">' + lignes(V.s, i).length + '</span></button>'; });
+  h += '</div>';
+
+  var ls = lignes(V.s, V.j);
+  var journee = ls.filter(function(l){ return l.jours[V.j] === 'JOUR'; });
+  var plages = ls.filter(function(l){ return l.jours[V.j] !== 'JOUR'; }).map(function(l){
+    return { l:l, p:l.jours[V.j].split(';').map(function(x){ var a = x.split('-'); return [mn(a[0]), mn(a[1])]; }) };
+  }).sort(function(a, b){ return a.p[0][0] - b.p[0][0]; });
+
+  if (!ls.length) h += '<div class="vide">Aucun élève disponible le ' + JL[V.j].toLowerCase() + '.</div>';
+  if (plages.length) {
+    h += '<div class="titre-sec">' + JL[V.j] + ' – créneaux</div><div class="echelle"><span>8h</span><span>10h</span><span>12h</span><span>14h</span><span>16h</span><span>18h</span><span>19h</span></div>';
+    plages.forEach(function(x){ h += carte(x.l, x.p); });
+  }
+  if (journee.length) {
+    h += '<div class="titre-sec">Dispo toute la journée</div>';
+    journee.forEach(function(l){ h += carte(l, null); });
+  }
+  document.getElementById('app').innerHTML = h;
+}
+function carte(l, p){
+  var c = D.couleurs[l.moniteur] || '#999';
+  var h = '<div class="el"><div class="bord" style="background:' + c + '"></div>';
+  h += '<div class="h">' + (p ? p.map(function(x){ return hh(x[0]) + ' – ' + hh(x[1]); }).join('  •  ') : 'Toute la journée') + '</div>';
+  h += '<div class="nom' + (l.ba ? ' ba' : '') + '">' + esc(l.nom) + (l.ba ? '<span class="badge ba-b">BOÎTE AUTO</span>' : '') +
+       (l.source === 'Récurrent' ? '<span class="badge rec-b">↻ récurrent</span>' : '') + '</div>';
+  h += '<div class="piste">';
+  (p || [[H0, H1]]).forEach(function(x){
+    var a = Math.max(H0, Math.min(H1, x[0])), b = Math.max(H0, Math.min(H1, x[1]));
+    h += '<i style="left:' + ((a - H0) / (H1 - H0) * 100) + '%;width:' + Math.max(1.5, (b - a) / (H1 - H0) * 100) + '%;background:' + (p ? c : '#6aa84f') + '"></i>';
+  });
+  h += '</div><div class="info">' + esc(l.commune) + (l.etab ? ' · ' + esc(l.etab) : '') +
+       ' · <a href="tel:' + esc(l.tel.replace(/ /g, '')) + '">' + esc(l.tel) + '</a>' +
+       (D.admin ? ' · <b>' + esc(l.moniteur) + '</b>' : '') + '</div>';
+  if (l.rq) h += '<div class="info" style="margin-top:4px;font-style:italic">« ' + esc(l.rq) + ' »</div>';
+  if (D.admin) {
+    h += '<select class="mini" onchange="changer(this, &quot;' + esc(l.nom) + '&quot;)"><option value="">Changer de moniteur…</option>' +
+      D.moniteurs.filter(function(m){ return m !== 'À attribuer'; }).map(function(m){ return '<option>' + m + '</option>'; }).join('') + '</select>';
+  }
+  return h + '</div>';
+}
+function changer(sel, nom){
+  if (!sel.value) return;
+  sel.disabled = true;
+  google.script.run.withSuccessHandler(charger).withFailureHandler(function(e){ alert(e.message); sel.disabled = false; })
+    .changerMoniteur(CODE, nom, sel.value);
+}
+charger();
+</script></body></html>
