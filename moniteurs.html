@@ -56,6 +56,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .top{display:flex;justify-content:space-between;align-items:center}
 .lien{background:none;border:0;color:#c9a227;font-size:14px;cursor:pointer;font-family:inherit}
 select.mini{width:auto;padding:6px;font-size:13px;margin-top:8px}
+.maj{background:#c9a227;color:#111;border:0;border-radius:12px;padding:12px 14px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.maj:active{opacity:.7}
 .tl{background:#fff;border-radius:12px;padding:8px 10px 4px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
 .tl-tete{display:flex;align-items:flex-end;height:18px}
 .tl-tete .g{width:44%;font-size:11px;color:#8a7020;font-weight:700}
@@ -76,7 +78,7 @@ select.mini{width:auto;padding:6px;font-size:13px;margin-top:8px}
 .legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#555;margin:0 0 8px}
 </style></head><body>
 <header><div class="top"><div style="display:flex;align-items:center;gap:12px"><img src="logo.jpg" alt="" style="width:54px;height:54px;border-radius:50%;flex:none;background:#fff"><div><div class="ecole">Auto-école Jérémy Leblanc</div><h1 id="titre">Planning moniteur</h1></div></div>
-<div><button class="lien" onclick="charger()">↻</button> <button class="lien" id="quit" style="display:none" onclick="quitter()">Sortir</button></div></div></header>
+<div><button class="maj" onclick="charger()">↻ Actualiser</button> <button class="lien" id="quit" style="display:none" onclick="quitter()">Sortir</button></div></div></header>
 <main id="app"></main>
 <script>
 var API = "https://script.google.com/macros/s/AKfycbw6d2CPdQz-CREqnNbA-pnbXO8LMkDCFhF1GIX7sYnWV72u5-XhIMpL_25PukL-uag/exec";
