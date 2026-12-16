@@ -197,7 +197,9 @@ function ligneTL(l, p){
       h += '<br><select class="mini" onclick="event.stopPropagation()" onchange="changerSt(this, &quot;' + esc(l.nom) + '&quot;)"><option value="">Changer le statut…</option>' +
         D.statuts.map(function(st){ return '<option>' + esc(st) + '</option>'; }).join('') + '</select>';
     }
-    if (D.admin) {
+    if (D.admin && (l.statut || 'À évaluer') === 'À évaluer') {
+      h += '<br><i>Moniteur attribuable après l’évaluation (changer le statut).</i>';
+    } else if (D.admin) {
       h += '<br><select class="mini" onclick="event.stopPropagation()" onchange="changer(this, &quot;' + esc(l.nom) + '&quot;)"><option value="">Changer de moniteur…</option>' +
         D.moniteurs.filter(function(m){ return m !== 'À attribuer'; }).map(function(m){ return '<option>' + m + '</option>'; }).join('') + '</select>';
     }
