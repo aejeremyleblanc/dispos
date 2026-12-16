@@ -68,9 +68,7 @@ function rendre(){
   h += '<label>Téléphone</label><input type="tel" value="' + esc(S.tel) + '" oninput="sv(&quot;tel&quot;,this.value)" autocomplete="tel">';
   h += '<label>Commune où j’habite</label><input list="communes" value="' + esc(S.commune) + '" oninput="sv(&quot;commune&quot;,this.value)">';
   h += '<datalist id="communes">' + C.communes.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
-  h += '<label>Établissement scolaire</label><select onchange="sv(&quot;etab&quot;,this.value)"><option value="">Choisir…</option>';
-  h += C.etabs.map(function(e){ return '<option' + (S.etab === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select>';
-  h += '<label>Lycée ou lieu de travail</label><input value="' + esc(S.etabNom) + '" oninput="sv(&quot;etabNom&quot;,this.value)">';
+  h += '<label>Établissement scolaire ou lieu de travail (nom de l’entreprise)</label><input value="' + esc(S.etab) + '" oninput="sv(&quot;etab&quot;,this.value)">';
   h += '<label>Boîte automatique ?</label><div class="seg">';
   ['Non','Oui'].forEach(function(v){ h += '<button class="' + (S.ba === v ? 'on' : '') + '" onclick="S.ba=&quot;' + v + '&quot;;rendre()">' + v + '</button>'; });
   h += '</div></div>';
@@ -117,7 +115,7 @@ function heure(i, k, w, v){ S.jours[i].plages[k][w] = v; }
 function erreur(t){ var e = document.getElementById('err'); e.textContent = t; e.style.display = 'block'; window.scrollTo(0, 0); }
 
 function envoyer(){
-  if (!S.nom.trim() || !S.tel.trim() || !S.commune.trim() || !S.etab) return erreur('Remplis ton nom, ton téléphone, ta commune et ton établissement.');
+  if (!S.nom.trim() || !S.tel.trim() || !S.commune.trim()) return erreur('Remplis ton nom, ton téléphone et ta commune.');
   var jours = [], pb = '';
   var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0];
   S.jours.forEach(function(J, i){
