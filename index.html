@@ -69,7 +69,6 @@ function rendre(){
   h += '<div class="card"><h2>Moi</h2>';
   h += '<label>Nom et prénom</label><input value="' + esc(S.nom) + '" oninput="sv(&quot;nom&quot;,this.value)" autocomplete="name">';
   h += '<label>Téléphone</label><input type="tel" value="' + esc(S.tel) + '" oninput="sv(&quot;tel&quot;,this.value)" autocomplete="tel">';
-  h += '<label>E-mail (pour recevoir un petit rappel le vendredi)</label><input type="email" value="' + esc(S.email) + '" oninput="sv(&quot;email&quot;,this.value)" autocomplete="email">';
   h += '<label>Commune où j’habite</label><input list="communes" value="' + esc(S.commune) + '" oninput="sv(&quot;commune&quot;,this.value)">';
   h += '<datalist id="communes">' + C.communes.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
   h += '<label>Établissement scolaire ou lieu de travail (nom de l’entreprise)</label><input value="' + esc(S.etab) + '" oninput="sv(&quot;etab&quot;,this.value)">';
