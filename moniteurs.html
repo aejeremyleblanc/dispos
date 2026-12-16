@@ -120,8 +120,15 @@ function rendre(){
     h += '</div>';
   }
   h += '<div class="chips">';
-  JC.forEach(function(j, i){ h += '<button class="chip' + (V.j === i ? ' on' : '') + '" onclick="V.j=' + i + ';rendre()">' + j + '<span class="n">' + lignes(V.s, i).length + '</span></button>'; });
+  var FER = (D.feries && D.feries[V.s]) || [], DAT = (D.dates && D.dates[V.s]) || [];
+  JC.forEach(function(j, i){
+    var f = FER.some(function(x){ return x.i === i; });
+    h += '<button class="chip' + (V.j === i ? ' on' : '') + '" style="' + (f ? 'opacity:.45' : '') + '" onclick="V.j=' + i + ';rendre()">' + j + ' ' + (DAT[i] || '').slice(0, 2) +
+      (f ? '<span class="n">férié</span>' : '<span class="n">' + lignes(V.s, i).length + '</span>') + '</button>';
+  });
   h += '</div>';
+  var ferJ = FER.filter(function(x){ return x.i === V.j; })[0];
+  if (ferJ) { document.getElementById('app').innerHTML = h + '<div class="vide">Jour férié (' + esc(ferJ.nom) + ') : pas de leçon.</div>'; return; }
 
   var ls = lignes(V.s, V.j);
   var journee = ls.filter(function(l){ return l.jours[V.j] === 'JOUR'; });

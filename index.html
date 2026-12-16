@@ -80,9 +80,15 @@ function rendre(){
   h += '</div></div>';
 
   h += '<div class="card"><h2>Mes disponibilités</h2>';
+  var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0];
   C.jours.forEach(function(j, i){
     var J = S.jours[i];
-    h += '<div class="jour"><div class="t">' + j + (i === 0 ? ' <small>(exceptionnel)</small>' : '') + '</div><div class="seg">';
+    var fer = W.feries.filter(function(f){ return f.i === i; })[0];
+    if (fer) {
+      h += '<div class="jour"><div class="t">' + j + ' ' + W.dates[i] + ' <small>– férié (' + esc(fer.nom) + ')</small></div><div class="muted">Pas de leçon ce jour-là.</div></div>';
+      return;
+    }
+    h += '<div class="jour"><div class="t">' + j + ' ' + W.dates[i] + (i === 0 ? ' <small>(exceptionnel)</small>' : '') + '</div><div class="seg">';
     [['non','Pas dispo',''],['jour','Toute la journée','vert'],['plages','Créneaux','']].forEach(function(o){
       h += '<button class="' + (J.mode === o[0] ? 'on ' + o[2] : '') + '" onclick="mode(' + i + ',&quot;' + o[0] + '&quot;)">' + o[1] + '</button>';
     });
@@ -113,7 +119,9 @@ function erreur(t){ var e = document.getElementById('err'); e.textContent = t; e
 function envoyer(){
   if (!S.nom.trim() || !S.tel.trim() || !S.commune.trim() || !S.etab) return erreur('Remplis ton nom, ton téléphone, ta commune et ton établissement.');
   var jours = [], pb = '';
+  var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0];
   S.jours.forEach(function(J, i){
+    if (W.feries.some(function(f){ return f.i === i; })) { jours.push(''); return; }
     if (J.mode === 'jour') { jours.push('JOUR'); return; }
     if (J.mode !== 'plages') { jours.push(''); return; }
     var ok = J.plages.filter(function(p){ return p[0] && p[1]; });
