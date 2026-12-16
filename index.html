@@ -91,7 +91,7 @@ function rendre(){
       return;
     }
     h += '<div class="jour"><div class="t">' + j + ' ' + W.dates[i] + (i === 0 ? ' <small>(exceptionnel)</small>' : '') + '</div><div class="seg">';
-    [['non','Pas dispo',''],['jour','Toute la journée','vert'],['plages','Créneaux','']].forEach(function(o){
+    [['non','Pas dispo',''],['jour','Toute la journée','vert'],['plages','Créneaux',''],['arr','Peut s’arranger facilement','']].forEach(function(o){
       h += '<button class="' + (J.mode === o[0] ? 'on ' + o[2] : '') + '" onclick="mode(' + i + ',&quot;' + o[0] + '&quot;)">' + o[1] + '</button>';
     });
     h += '</div>';
@@ -125,6 +125,7 @@ function envoyer(){
   S.jours.forEach(function(J, i){
     if (W.feries.some(function(f){ return f.i === i; })) { jours.push(''); return; }
     if (J.mode === 'jour') { jours.push('JOUR'); return; }
+    if (J.mode === 'arr') { jours.push('ARR'); return; }
     if (J.mode !== 'plages') { jours.push(''); return; }
     var ok = J.plages.filter(function(p){ return p[0] && p[1]; });
     ok.forEach(function(p){ if (p[1] <= p[0]) pb = C.jours[i] + ' : l’heure de fin doit être après l’heure de début.'; });
