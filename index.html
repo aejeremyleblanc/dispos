@@ -70,7 +70,7 @@ function rendre(){
   h += '<datalist id="communes">' + C.communes.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
   h += '<label>Établissement scolaire</label><select onchange="sv(&quot;etab&quot;,this.value)"><option value="">Choisir…</option>';
   h += C.etabs.map(function(e){ return '<option' + (S.etab === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select>';
-  h += '<label>Nom de l’établissement (facultatif)</label><input value="' + esc(S.etabNom) + '" oninput="sv(&quot;etabNom&quot;,this.value)">';
+  h += '<label>Lycée ou lieu de travail</label><input value="' + esc(S.etabNom) + '" oninput="sv(&quot;etabNom&quot;,this.value)">';
   h += '<label>Boîte automatique ?</label><div class="seg">';
   ['Non','Oui'].forEach(function(v){ h += '<button class="' + (S.ba === v ? 'on' : '') + '" onclick="S.ba=&quot;' + v + '&quot;;rendre()">' + v + '</button>'; });
   h += '</div></div>';
