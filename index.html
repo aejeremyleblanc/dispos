@@ -52,10 +52,10 @@ function mkRun(h){ return new Proxy({}, { get: function(t, k){
   };
 }}); }
 window.google = { script: { run: mkRun({}) } };
-</script><script type="text/plain" id="main">var S = { nom:'', tel:'', commune:'', etab:'', etabNom:'', ba:'Non', sem:C.semaines[0].cle, recur:false, rq:'',
+</script><script type="text/plain" id="main">var S = { nom:'', tel:'', email:'', commune:'', etab:'', etabNom:'', ba:'Non', sem:C.semaines[0].cle, recur:false, rq:'',
   jours: C.jours.map(function(){ return { mode:'non', plages:[] }; }) };
 try { var m = JSON.parse(localStorage.getItem('ajl_eleve') || 'null');
-  if (m) { ['nom','tel','commune','etab','etabNom','ba','recur'].forEach(function(k){ if (m[k] !== undefined) S[k] = m[k]; });
+  if (m) { ['nom','tel','email','commune','etab','etabNom','ba','recur'].forEach(function(k){ if (m[k] !== undefined) S[k] = m[k]; });
     if (m.jours && m.jours.length === C.jours.length) S.jours = m.jours; } } catch (e) {}
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -69,6 +69,7 @@ function rendre(){
   h += '<div class="card"><h2>Moi</h2>';
   h += '<label>Nom et prénom</label><input value="' + esc(S.nom) + '" oninput="sv(&quot;nom&quot;,this.value)" autocomplete="name">';
   h += '<label>Téléphone</label><input type="tel" value="' + esc(S.tel) + '" oninput="sv(&quot;tel&quot;,this.value)" autocomplete="tel">';
+  h += '<label>E-mail (pour recevoir un petit rappel le vendredi)</label><input type="email" value="' + esc(S.email) + '" oninput="sv(&quot;email&quot;,this.value)" autocomplete="email">';
   h += '<label>Commune où j’habite</label><input list="communes" value="' + esc(S.commune) + '" oninput="sv(&quot;commune&quot;,this.value)">';
   h += '<datalist id="communes">' + C.communes.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
   h += '<label>Établissement scolaire ou lieu de travail (nom de l’entreprise)</label><input value="' + esc(S.etab) + '" oninput="sv(&quot;etab&quot;,this.value)">';
@@ -134,7 +135,7 @@ function envoyer(){
   if (pb) return erreur(pb);
   if (!jours.some(function(j){ return j; })) return erreur('Indique au moins une disponibilité.');
   var b = document.getElementById('btn'); b.disabled = true; b.textContent = 'Envoi…';
-  var d = { nom:S.nom, tel:S.tel, commune:S.commune, etab:S.etab, etabNom:S.etabNom, ba:S.ba, semaine:S.sem, recur:S.recur, rq:S.rq, jours:jours };
+  var d = { nom:S.nom, tel:S.tel, email:S.email, commune:S.commune, etab:S.etab, etabNom:S.etabNom, ba:S.ba, semaine:S.sem, recur:S.recur, rq:S.rq, jours:jours };
   try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
   google.script.run.withSuccessHandler(function(r){
     var sem = C.semaines.filter(function(s){ return s.cle === S.sem; })[0].libelle;
