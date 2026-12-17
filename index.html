@@ -69,7 +69,6 @@ function rendre(){
        'Un changement ? Mets à jour ici, même à la dernière minute, ou préviens ton moniteur.</div>';
   h += '<div class="card"><h2>Moi</h2>';
   h += '<label>Nom et prénom</label><input value="' + esc(S.nom) + '" oninput="sv(&quot;nom&quot;,this.value)" autocomplete="name">';
-  h += '<label>Téléphone</label><input type="tel" value="' + esc(S.tel) + '" oninput="sv(&quot;tel&quot;,this.value)" autocomplete="tel">';
   h += '<label>Commune où j’habite</label><input list="communes" value="' + esc(S.commune) + '" oninput="sv(&quot;commune&quot;,this.value)">';
   h += '<datalist id="communes">' + C.communes.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
   h += '<label>Établissement scolaire ou lieu de travail (nom de l’entreprise)</label><input value="' + esc(S.etab) + '" oninput="sv(&quot;etab&quot;,this.value)">';
@@ -131,7 +130,7 @@ function heure(i, k, w, v){ S.jours[i].plages[k][w] = v; }
 function erreur(t){ var e = document.getElementById('err'); e.textContent = t; e.style.display = 'block'; window.scrollTo(0, 0); }
 
 function envoyer(){
-  if (!S.nom.trim() || !S.tel.trim() || !S.commune.trim()) return erreur('Remplis ton nom, ton téléphone et ta commune.');
+  if (!S.nom.trim() || !S.commune.trim()) return erreur('Remplis ton nom et ta commune.');
   var jours = [], pb = '';
   var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0];
   S.jours.forEach(function(J, i){
@@ -148,7 +147,7 @@ function envoyer(){
   if (pb) return erreur(pb);
   if (!jours.some(function(j){ return j; })) return erreur('Indique au moins une disponibilité.');
   var b = document.getElementById('btn'); b.disabled = true; b.textContent = 'Envoi…';
-  var d = { nom:S.nom, tel:S.tel, email:S.email, commune:S.commune, etab:S.etab, etabNom:S.etabNom, ba:S.ba, semaine:S.sem, recur:S.recur, rq:S.rq, jours:jours, regime:S.regime,
+  var d = { nom:S.nom, email:S.email, commune:S.commune, etab:S.etab, etabNom:S.etabNom, ba:S.ba, semaine:S.sem, recur:S.recur, rq:S.rq, jours:jours, regime:S.regime,
     lieux: S.jours.map(function(J, i){ return jours[i] ? [J.dep || '', J.fin || '', J.inf || ''] : ['', '', '']; }) };
   try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
   google.script.run.withSuccessHandler(function(r){
