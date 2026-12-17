@@ -22,6 +22,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .plage input{padding:9px;flex:1;min-width:0}
 .plage span{color:#888}
 .x{border:0;background:#f1e9e9;color:#a33;border-radius:8px;width:40px;height:40px;font-size:18px;flex:none;cursor:pointer}
+.rj-b{margin:8px 8px 0 0;border:1px solid #d6d2c4;background:#fff;color:#555;font-size:13px;font-weight:600;padding:6px 10px;border-radius:20px;cursor:pointer;font-family:inherit}
+.rj-b.on{background:#111;border-color:#111;color:#c9a227}
 .lieu-b{margin-top:8px;border:0;background:none;color:#8a7020;font-size:13px;font-weight:600;padding:4px 0;cursor:pointer;font-family:inherit;text-align:left}
 .ajout{margin-top:8px;border:1px dashed #c9a227;background:#fffbea;color:#8a7020;border-radius:10px;padding:10px;width:100%;font-weight:600;font-size:14px;cursor:pointer;font-family:inherit}
 .switch{display:flex;align-items:center;gap:12px;cursor:pointer}
@@ -57,7 +59,8 @@ window.google = { script: { run: mkRun({}) } };
   jours: C.jours.map(function(){ return { mode:'non', plages:[] }; }) };
 try { var m = JSON.parse(localStorage.getItem('ajl_eleve') || 'null');
   if (m) { ['nom','tel','email','commune','etab','etabNom','ba','recur','regime'].forEach(function(k){ if (m[k] !== undefined) S[k] = m[k]; });
-    if (m.jours && m.jours.length === C.jours.length) S.jours = m.jours; } } catch (e) {}
+    if (m.jours && m.jours.length === C.jours.length) S.jours = m.jours;
+    if (m.recur) S.jours.forEach(function(J){ if (J.rec === undefined && J.mode !== 'non') J.rec = true; }); } } catch (e) {}
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function sv(k, v){ S[k] = v; }
@@ -106,6 +109,7 @@ function rendre(){
       h += '<button class="ajout" onclick="ajout(' + i + ')">+ Ajouter un créneau</button>';
     }
     if (J.mode && J.mode !== 'non') {
+      h += '<button class="rj-b' + (J.rec ? ' on' : '') + '" onclick="S.jours[' + i + '].rec=!S.jours[' + i + '].rec;rendre()">↻ Chaque ' + j.toLowerCase() + (J.rec ? ' ✓' : '') + '</button>';
       if (J.lieu || J.dep || J.fin || J.inf) {
         h += '<div class="plage"><input placeholder="Départ (ex : lycée, domicile…)" value="' + esc(J.dep || '') + '" oninput="S.jours[' + i + '].dep=this.value"></div>' +
              '<div class="plage"><input placeholder="Fin (ex : domicile, travail…)" value="' + esc(J.fin || '') + '" oninput="S.jours[' + i + '].fin=this.value"></div>' +
@@ -118,8 +122,7 @@ function rendre(){
   });
   h += '</div>';
 
-  h += '<div class="card"><div class="switch' + (S.recur ? ' on' : '') + '" onclick="S.recur=!S.recur;rendre()"><div class="b"></div>' +
-       '<div><b>Mêmes dispos chaque semaine</b><div class="muted">Elles seront reprises automatiquement : tu ne reviens que si ça change.</div></div></div></div>';
+  h += '<div class="muted" style="margin:-6px 4px 14px">↻ = ce jour-là est repris automatiquement les semaines suivantes : tu ne reviens que si ça change.</div>';
   h += '<div class="card"><h2>Remarque</h2><textarea rows="3" placeholder="Facultatif" oninput="sv(&quot;rq&quot;,this.value)">' + esc(S.rq) + '</textarea></div>';
   document.getElementById('app').innerHTML = h;
 }
@@ -147,7 +150,8 @@ function envoyer(){
   if (pb) return erreur(pb);
   if (!jours.some(function(j){ return j; })) return erreur('Indique au moins une disponibilité.');
   var b = document.getElementById('btn'); b.disabled = true; b.textContent = 'Envoi…';
-  var d = { nom:S.nom, email:S.email, commune:S.commune, etab:S.etab, etabNom:S.etabNom, ba:S.ba, semaine:S.sem, recur:S.recur, rq:S.rq, jours:jours, regime:S.regime,
+  var d = { nom:S.nom, email:S.email, commune:S.commune, etab:S.etab, etabNom:S.etabNom, ba:S.ba, semaine:S.sem, rq:S.rq, jours:jours,
+    recurJ: S.jours.map(function(J, i){ return !!(jours[i] && J.rec); }), regime:S.regime,
     lieux: S.jours.map(function(J, i){ return jours[i] ? [J.dep || '', J.fin || '', J.inf || ''] : ['', '', '']; }) };
   try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
   google.script.run.withSuccessHandler(function(r){
@@ -155,7 +159,7 @@ function envoyer(){
     document.getElementById('go').style.display = 'none';
     document.getElementById('app').innerHTML = '<div class="card ok"><div class="big">✅</div><h2>C’est envoyé, merci !</h2>' +
       '<p>' + esc(sem) + '</p>' + (r.moniteur ? '<p>Ton moniteur : <b>' + esc(r.moniteur) + '</b></p>' : '') +
-      (S.recur ? '<p class="muted">Tes dispos seront reprises automatiquement les semaines suivantes.</p>' : '') +
+      (d.recurJ.some(Boolean) ? '<p class="muted">↻ Repris automatiquement chaque semaine : ' + C.jours.filter(function(x, i){ return d.recurJ[i]; }).join(', ') + '</p>' : '') +
       '<button class="ajout" onclick="location.reload()">Remplir une autre semaine</button></div>';
   }).withFailureHandler(function(e){
     b.disabled = false; b.textContent = 'Envoyer mes disponibilités'; erreur(e.message || 'Erreur, réessaie.');
