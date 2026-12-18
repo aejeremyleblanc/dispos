@@ -237,7 +237,7 @@ function rendre(){
   var SANS = (D.sansDispo || []).filter(function(x){ return x.s === V.s && (V.f === 'Tous' || x.moniteur === V.f); });
   h += '<div class="chips">' + [['planning','Planning'],['semaine','Semaine'],['details','Détaillée'],['sans','Sans dispo (' + SANS.length + ')']].map(function(o){
     return '<button class="chip' + (V.vue === o[0] ? ' on' : '') + '" onclick="V.vue=&quot;' + o[0] + '&quot;;rendre()">' + o[1] + '</button>'; }).join('') + '</div>';
-  if (D.admin) h += '<div class="top" style="margin:0 4px 8px"><span class="ctrl-i" style="margin:0">' + (V.vue === 'planning' ? '👆 Touche un élève pour le modifier' : '') + '</span><button class="lien" style="font-weight:700" onclick="editer()">＋ Saisir des dispos</button></div>';
+  if (D.admin) h += '<div class="top" style="margin:0 4px 8px"><span class="ctrl-i" style="margin:0">' + (V.vue === 'planning' ? '👆 Touche un élève pour le modifier' : '') + '</span><span><button class="lien" style="font-weight:700" onclick="chercher()">🔍 Élève</button> <button class="lien" style="font-weight:700" onclick="editer()">＋ Saisir</button></span></div>';
   if (V.vue === 'semaine') {
     var LW = D.lignes.filter(function(l){ return l.s === V.s && (V.f === 'Tous' || l.moniteur === V.f); });
     var JV = []; for (var k = 0; k < 6; k++) if (!passe(V.s, k)) JV.push(k);
@@ -360,7 +360,7 @@ function ctrl(l){
   if (bl) h += '<span class="ctrl-i">→ choisis un statut « Réglé », « En formation »… pour attribuer un moniteur</span>';
   else h += '<select class="mini" onchange="changer(this, &quot;' + n + '&quot;)"><option value="">Moniteur : ' + esc(l.moniteur) + ' ▾</option>' +
     D.moniteurs.filter(function(m){ return m !== 'À attribuer' && m !== l.moniteur; }).map(function(m){ return '<option>' + m + '</option>'; }).join('') + '</select>';
-  h += '<div class="act"><button class="lien" onclick="editer(&quot;' + n + '&quot;)">✏️ Modifier ses dispos</button>' +
+  h += '<div class="act"><button class="lien" onclick="fiche(&quot;' + n + '&quot;)">📅 Ses semaines</button><button class="lien" onclick="editer(&quot;' + n + '&quot;)">✏️ Modifier ses dispos</button>' +
     '<select class="mini sup" style="margin:0" onchange="retirer(this, &quot;' + n + '&quot;)"><option value="">🗑 Retirer…</option>' +
     (D.motifs || []).map(function(m){ return '<option>' + esc(m) + '</option>'; }).join('') + '</select></div>';
   return h + '</div>';
@@ -372,6 +372,39 @@ function retirer(sel, nom){
 }
 function remettre(nom){
   google.script.run.withSuccessHandler(charger).withFailureHandler(function(e){ alert(e.message); }).changerStatut(CODE, nom, 'En formation');
+}
+// ---- Planning sur toutes les semaines d'un élève ----
+function celluleS(v, f){
+  if (f) return '<td class="sf">férié</td>';
+  if (!v) return '<td></td>';
+  if (v === 'JOUR') return '<td class="sj">Journée</td>';
+  if (v === 'ARR') return '<td class="sa">S’arrange</td>';
+  return '<td class="sp">' + v.split(';').map(function(p){ return p.split('-').map(function(t){ return hh(mn(t)); }).join('-'); }).join('<br>') + '</td>';
+}
+function fiche(nom){
+  var tous = D.lignes.filter(function(x){ return x.nom === nom; }), x0 = tous[0] || (D.sansDispo || []).filter(function(x){ return x.nom === nom; })[0] || { nom: nom };
+  var h = '<div class="ov" onclick="if(event.target===this)fermerE()"><div class="mod"><div class="top"><b>📅 ' + esc(nom) + '</b><button class="lien" onclick="fermerE()">✕ Fermer</button></div>';
+  h += '<div class="info" style="margin:4px 0 10px">' + [x0.commune, x0.etab, x0.statut, x0.moniteur].filter(Boolean).map(esc).join(' · ') + '</div>';
+  h += '<div class="sem"><table><tr><th class="n">Semaine</th>' + JC.map(function(j){ return '<th>' + j + '</th>'; }).join('') + '</tr>';
+  D.semaines.forEach(function(lib, s){
+    if (passe(s, 5)) return;
+    var l = tous.filter(function(x){ return x.s === s; })[0], FE = (D.feries && D.feries[s]) || [];
+    h += '<tr onclick="editer(&quot;' + esc(nom) + '&quot;,' + s + ')"><td class="sn">' + esc(lib.replace('Semaine du ', '')) + (l && l.source === 'Récurrent' ? ' ↻' : '') + ' ✏️</td>';
+    if (!l) h += '<td colspan="6" class="sf">aucune dispo</td>';
+    else JC.forEach(function(j, k){ h += passe(s, k) ? '<td class="sf">–</td>' : celluleS(l.jours[k], FE.some(function(f){ return f.i === k; })); });
+    h += '</tr>';
+  });
+  h += '</table></div><div class="ctrl-i">↻ = dispos reprises automatiquement · touche une semaine pour la modifier</div></div></div>';
+  var o = document.getElementById('ov'); if (!o) { o = document.createElement('div'); o.id = 'ov'; document.body.appendChild(o); }
+  o.innerHTML = h;
+}
+function chercher(){
+  var h = '<div class="ov" onclick="if(event.target===this)fermerE()"><div class="mod"><div class="top"><b>🔍 Voir un élève</b><button class="lien" onclick="fermerE()">✕ Fermer</button></div>' +
+    '<label>Nom de l’élève</label><input id="q-nom" list="q-noms" placeholder="Commence à taper…" onchange="if(nomsConnus().indexOf(this.value)>=0)fiche(this.value)"><datalist id="q-noms">' +
+    nomsConnus().map(function(n){ return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+    '<button class="e-ok" onclick="var v=document.getElementById(&quot;q-nom&quot;).value;if(v)fiche(v)">Voir ses semaines</button></div></div>';
+  var o = document.getElementById('ov'); if (!o) { o = document.createElement('div'); o.id = 'ov'; document.body.appendChild(o); }
+  o.innerHTML = h;
 }
 // ---- Saisie des dispos par un moniteur ----
 var E = null;
