@@ -82,6 +82,7 @@ select.mini{width:auto;padding:6px;font-size:13px;margin-top:8px}
 .tl-det a{color:#111;font-weight:600}
 .resume{font-size:13px;color:#555;margin:0 0 8px}
 .pt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;flex:none;vertical-align:-1px}
+.hl{background:#fff3c4;color:#6b5300;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
 .legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#555;margin:0 0 8px}
 .act{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
 .act .lien{font-size:13px;font-weight:700;padding:6px 0}
@@ -134,17 +135,27 @@ function charger(){
   document.getElementById('app').innerHTML = '<div class="vide">Chargement…</div>';
   google.script.run.withSuccessHandler(function(r){
     if (r.erreur) { CODE = ''; return login(r.erreur); }
-    D = r; try { localStorage.setItem('ajl_code', CODE); } catch (e) {}
+    D = r; try { localStorage.setItem('ajl_code', CODE); localStorage.setItem('ajl_planning', JSON.stringify({ t: Date.now(), d: r })); } catch (e) {}
     document.getElementById('titre').textContent = D.admin ? 'Planning de l’équipe' : 'Planning de ' + D.moniteur;
     document.getElementById('quit').style.display = 'none';
     rendre();
-  }).withFailureHandler(function(e){ login(e.message); }).donneesMoniteur(CODE);
+  }).withFailureHandler(function(e){ if (!horsLigne()) login(e.message); }).donneesMoniteur(CODE);
 }
+// Hors connexion : on réaffiche le dernier planning chargé, en lecture seule
+function horsLigne(){
+  var c = null;
+  try { c = JSON.parse(localStorage.getItem('ajl_planning') || 'null'); } catch (e) {}
+  if (!c || !c.d) return false;
+  D = c.d; D.admin = false; D.horsLigne = c.t;
+  document.getElementById('titre').textContent = 'Planning de l’équipe';
+  rendre(); return true;
+}
+if ('serviceWorker' in navigator && location.hostname.indexOf('github.io') >= 0) { try { navigator.serviceWorker.register('sw.js').catch(function(){}); } catch (e) {} }
 function lignes(s, j){
   return D.lignes.filter(function(l){ return l.s === s && l.jours[j] && (V.f === 'Tous' || l.moniteur === V.f); });
 }
 function rendre(){
-  var h = '<div class="chips">';
+  var h = (D.horsLigne ? '<div class="hl">📴 Hors connexion – planning enregistré le ' + new Date(D.horsLigne).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) + '. Lecture seule : touche ↻ Actualiser quand le réseau revient.</div>' : '') + '<div class="chips">';
   D.semaines.forEach(function(s, i){ h += '<button class="chip' + (V.s === i ? ' on' : '') + '" onclick="V.s=' + i + ';rendre()">' + esc(s.replace('Semaine du ', '')) + '</button>'; });
   h += '</div>';
   if (D.admin) {
