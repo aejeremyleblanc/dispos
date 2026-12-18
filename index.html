@@ -14,6 +14,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .seg button,.chip{flex:1;padding:11px 8px;border:1px solid #d6d2c4;background:#fff;border-radius:10px;font-size:14px;font-weight:600;color:#444;cursor:pointer;font-family:inherit}
 .seg button.on,.chip.on{background:#111;color:#fff;border-color:#111}
 .seg2 button{flex:1 1 40%}
+.edt-b{width:100%;background:#111;color:#c9a227;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.edt-m{margin-top:10px;background:#faf8f2;border-left:4px solid #c9a227;border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.4}
 .seg button.on.vert{background:#6aa84f;border-color:#6aa84f}
 .jour{border-top:1px solid #eee;padding:12px 0}
 .jour:first-of-type{border-top:0;padding-top:0}
@@ -108,6 +110,9 @@ function rendre(){
   C.semaines.forEach(function(s){ h += '<button class="' + (S.sem === s.cle ? 'on' : '') + '" onclick="S.sem=&quot;' + s.cle + '&quot;;rendre()">' + esc(s.libelle.replace('Semaine du ', 'Du ')) + (S.env[s.cle] ? ' ✓' : '') + '</button>'; });
   h += '</div><div class="muted" style="margin-top:8px">Chaque semaine se remplit à part : change de semaine en haut pour la suivante. Seuls les jours ↻ sont repris automatiquement.</div></div>';
 
+  h += '<div class="card"><button class="edt-b" onclick="document.getElementById(&quot;edt-f&quot;).click()">📸 Remplir avec mon emploi du temps</button>' +
+    '<div class="muted" style="margin-top:8px">Prends en photo ton emploi du temps (ou choisis une capture d’écran, un PDF) : tes dispos se remplissent toutes seules, tu vérifies puis tu envoies. L’image est lue par une IA de Google et n’est pas conservée par l’auto-école.</div>' +
+    (S.edtMsg ? '<div class="edt-m">' + S.edtMsg + '</div>' : '') + '</div>';
   h += '<div class="card"><h2>Mes disponibilités</h2>';
   var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0];
   C.jours.forEach(function(j, i){
@@ -152,6 +157,41 @@ function rendre(){
 
   h += '<div class="card"><h2>Remarque</h2><textarea rows="3" placeholder="Facultatif" oninput="sv(&quot;rq&quot;,this.value)">' + esc(S.rq) + '</textarea></div>';
   document.getElementById('app').innerHTML = h;
+}
+// ---- Emploi du temps en photo ----
+(function(){ var f = document.createElement('input'); f.type = 'file'; f.id = 'edt-f'; f.accept = 'image/*,application/pdf'; f.style.display = 'none';
+  f.onchange = function(){ var x = this.files[0]; this.value = ''; lireEdtF(x); }; document.body.appendChild(f); })();
+function lireEdtF(file){
+  if (!file) return;
+  S.edtMsg = '⏳ Lecture de ton emploi du temps… (10 à 30 secondes)'; rendre();
+  function fin(data, mime){
+    google.script.run.withSuccessHandler(appliquerEdt).withFailureHandler(function(e){ S.edtMsg = '⚠️ ' + esc(e.message); rendre(); }).lireEdt({ data: data, mime: mime });
+  }
+  function brut(){ var fr = new FileReader(); fr.onload = function(){ fin(String(fr.result).split(',')[1], file.type || 'image/jpeg'); }; fr.readAsDataURL(file); }
+  if (file.type === 'application/pdf') return brut();
+  var img = new Image(), url = URL.createObjectURL(file);
+  img.onload = function(){
+    var k = Math.min(1, 2000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    fin(c.toDataURL('image/jpeg', 0.85).split(',')[1], 'image/jpeg');
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); brut(); };
+  img.src = url;
+}
+function appliquerEdt(r){
+  var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0], J = JS(), n = 0;
+  (r.jours || []).forEach(function(v, i){
+    if (v === null || v === undefined || !J[i] || passeE(W.cle, i) || W.feries.some(function(f){ return f.i === i; })) return;
+    J[i].rec = true; n++;
+    if (v === 'JOUR') { J[i].mode = 'jour'; J[i].plages = []; }
+    else if (!v) { J[i].mode = 'non'; J[i].plages = []; }
+    else { J[i].mode = 'plages'; J[i].plages = v.split(';').map(function(p){ return p.split('-'); }); }
+  });
+  S.edtMsg = n ? '✅ Rempli d’après ton emploi du temps, chaque jour en « ↻ Tous les … ». <b>Vérifie chaque jour</b> (trajets, semaines A/B, cours en plus) puis appuie sur Envoyer.' + (r.remarque ? '<br><i>À vérifier : ' + esc(r.remarque) + '</i>' : '')
+    : '⚠️ Aucun jour n’a pu être lu : remplis tes dispos à la main.';
+  rendre();
+  try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
 }
 function mode(i, m){ JS()[i].mode = m; if (m === 'plages' && !JS()[i].plages.length) JS()[i].plages.push(['','']); rendre(); }
 function ajout(i){ JS()[i].plages.push(['','']); rendre(); }
