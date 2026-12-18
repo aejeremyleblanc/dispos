@@ -42,7 +42,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .rj-n{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .rj-n button{flex:1 1 40%;border:1px solid #d6c27a;background:#fff;color:#6b5300;font-size:13px;font-weight:600;padding:8px 6px;border-radius:20px;cursor:pointer;font-family:inherit}
 .rj-n button.on{background:#111;border-color:#111;color:#c9a227}
-.lieu-b{margin-top:8px;border:0;background:none;color:#8a7020;font-size:13px;font-weight:600;padding:4px 0;cursor:pointer;font-family:inherit;text-align:left}
+.lieu-b{display:block;width:100%;margin-top:10px;border:2px solid #1e6fd9;background:#eaf2fd;color:#1450a3;font-size:15px;font-weight:700;padding:11px 10px;border-radius:12px;cursor:pointer;font-family:inherit;text-align:center}
+.lieux{margin-top:10px;border:2px solid #1e6fd9;background:#eaf2fd;border-radius:12px;padding:10px 12px}
+.lieux-t{font-size:15px;font-weight:700;color:#1450a3;margin-bottom:4px}
+.lieux label{display:block;font-size:14px;font-weight:600;color:#1a1a1a;margin:8px 0 4px}
+.lieux input{background:#fff}
 .ajout{margin-top:8px;border:1px dashed #c9a227;background:#fffbea;color:#8a7020;border-radius:10px;padding:10px;width:100%;font-weight:600;font-size:14px;cursor:pointer;font-family:inherit}
 .switch{display:flex;align-items:center;gap:12px;cursor:pointer}
 .switch .b{width:50px;height:30px;border-radius:15px;background:#ccc;position:relative;flex:none;transition:.2s}
@@ -169,11 +173,12 @@ function rendre(){
     }
     if (J.mode && J.mode !== 'non') {
       if (J.lieu || J.dep || J.fin || J.inf) {
-        h += '<div class="plage"><input placeholder="Départ (ex : lycée, domicile…)" value="' + esc(J.dep || '') + '" oninput="JS()[' + i + '].dep=this.value"></div>' +
-             '<div class="plage"><input placeholder="Fin (ex : domicile, travail…)" value="' + esc(J.fin || '') + '" oninput="JS()[' + i + '].fin=this.value"></div>' +
-             '<div class="plage"><input placeholder="Infos supplémentaires (facultatif)" value="' + esc(J.inf || '') + '" oninput="JS()[' + i + '].inf=this.value"></div>';
+        h += '<div class="lieux"><div class="lieux-t">📍 Où te récupérer / te déposer ce jour-là ?</div>' +
+             '<label>🚗 Lieu de départ</label><input placeholder="ex : lycée, domicile, travail…" value="' + esc(J.dep || '') + '" oninput="JS()[' + i + '].dep=this.value">' +
+             '<label>🏁 Lieu de fin</label><input placeholder="ex : domicile, travail…" value="' + esc(J.fin || '') + '" oninput="JS()[' + i + '].fin=this.value">' +
+             '<label>ℹ️ Infos supplémentaires</label><input placeholder="facultatif" value="' + esc(J.inf || '') + '" oninput="JS()[' + i + '].inf=this.value"></div>';
       } else {
-        h += '<button class="lieu-b" onclick="JS()[' + i + '].lieu=true;rendre()">📍 Lieu de départ / de fin ou infos ce jour-là ? (facultatif)</button>';
+        h += '<button class="lieu-b" onclick="JS()[' + i + '].lieu=true;rendre()">📍 Ajouter un lieu de départ / de fin</button>';
       }
     }
     h += '</div>';
