@@ -88,7 +88,7 @@ function rendre(){
   h += '<datalist id="communes">' + C.communes.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
   h += '<label>Établissement scolaire ou lieu de travail (nom de l’entreprise)</label><input value="' + esc(S.etab) + '" oninput="sv(&quot;etab&quot;,this.value)">';
   h += '<label>Ta formation</label><div class="seg seg2">';
-  [['Non','Voiture – manuelle'],['Oui','Voiture – boîte auto'],['Moto','Moto'],['B78','Formation B78']].forEach(function(o){ h += '<button class="' + (S.ba === o[0] ? 'on' : '') + '" onclick="S.ba=&quot;' + o[0] + '&quot;;rendre()">' + o[1] + '</button>'; });
+  [['Non','Voiture – manuelle'],['Oui','Voiture – boîte auto'],['Moto','Moto']].forEach(function(o){ h += '<button class="' + (S.ba === o[0] ? 'on' : '') + '" onclick="S.ba=&quot;' + o[0] + '&quot;;rendre()">' + o[1] + '</button>'; });
   h += '</div>';
   h += '<label>Au lycée, tu es… (facultatif)</label><div class="seg">';
   ['Demi-pensionnaire','Interne'].forEach(function(v){ h += '<button class="' + (S.regime === v ? 'on' : '') + '" onclick="S.regime=(S.regime===&quot;' + v + '&quot;?&quot;&quot;:&quot;' + v + '&quot;);rendre()">' + v + '</button>'; });

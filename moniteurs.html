@@ -114,7 +114,7 @@ window.google = { script: { run: mkRun({}) } };
 </script>
 <script>
 var CODE = '', D = null, V = { s:0, j:1, f:'Tous', vue:'planning', open:'' };
-try { CODE = localStorage.getItem('ajl_code') || ''; } catch (e) {}
+try { CODE = localStorage.getItem('ajl_code') || 'libre'; } catch (e) { CODE = 'libre'; }
 var JC = ['Lun','Mar','Mer','Jeu','Ven','Sam'], JL = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 var H0 = 480, H1 = 1140;
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -136,7 +136,7 @@ function charger(){
     if (r.erreur) { CODE = ''; return login(r.erreur); }
     D = r; try { localStorage.setItem('ajl_code', CODE); } catch (e) {}
     document.getElementById('titre').textContent = D.admin ? 'Planning de l’équipe' : 'Planning de ' + D.moniteur;
-    document.getElementById('quit').style.display = 'inline';
+    document.getElementById('quit').style.display = 'none';
     rendre();
   }).withFailureHandler(function(e){ login(e.message); }).donneesMoniteur(CODE);
 }
