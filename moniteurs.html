@@ -169,7 +169,17 @@ if ('serviceWorker' in navigator && location.hostname.indexOf('github.io') >= 0)
 function lignes(s, j){
   return D.lignes.filter(function(l){ return l.s === s && l.jours[j] && (V.f === 'Tous' || l.moniteur === V.f); });
 }
+// À l'ouverture : on se place directement sur aujourd'hui (le dimanche → lundi suivant)
+function aujourdhui(){
+  var d = new Date(), w = d.getDay();
+  if (w === 0) { d.setDate(d.getDate() + 1); w = 1; }
+  var l = new Date(d); l.setDate(d.getDate() - (w - 1));
+  var cle = l.getFullYear() + '-' + ('0' + (l.getMonth() + 1)).slice(-2) + '-' + ('0' + l.getDate()).slice(-2);
+  var i = (D.cles || []).indexOf(cle);
+  V.s = i < 0 ? 0 : i; V.j = i < 0 ? 0 : w - 1; V.init = true;
+}
 function rendre(){
+  if (!V.init) aujourdhui();
   var h = (D.horsLigne ? '<div class="hl">📴 Hors connexion – planning enregistré le ' + new Date(D.horsLigne).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) + '. Lecture seule : touche ↻ Actualiser quand le réseau revient.</div>' : '') + '<div class="chips">';
   var NV = {}; D.lignes.forEach(function(l){ if (nouveau(l)) NV[l.nom] = 1; }); NV = Object.keys(NV).sort(function(a, b){ return a.localeCompare(b); });
   if (NV.length) h = h.replace('<div class="chips">', function(){ return '<div class="nv"><div class="t">🔔 <b>' + NV.length + ' élève' + (NV.length > 1 ? 's ont' : ' a') + ' rempli ses dispos</b> depuis ta dernière visite : ' + NV.map(esc).join(', ') + '</div>' + (D.horsLigne ? '' : '<button onclick="vu()">✓ Vu</button>') + '</div><div class="chips">'; });
