@@ -67,6 +67,11 @@ try { var m = JSON.parse(localStorage.getItem('ajl_eleve') || 'null');
   if (m) { ['nom','tel','email','commune','etab','etabNom','ba','recur','regime'].forEach(function(k){ if (m[k] !== undefined) S[k] = m[k]; });
     if (m.sj) C.semaines.forEach(function(s){ if (m.sj[s.cle] && m.sj[s.cle].length === C.jours.length) S.sj[s.cle] = m.sj[s.cle]; });
     if (m.env) S.env = m.env; } } catch (e) {}
+// Jour déjà passé (on ne le propose plus)
+function passeE(cle, i){
+  var p = String(cle).split('-'), d = new Date(+p[0], p[1] - 1, +p[2] + i), t = new Date(); t.setHours(0, 0, 0, 0);
+  return d < t;
+}
 // Chaque semaine a ses propres dispos ; une nouvelle semaine reprend seulement les jours ↻
 function JS(){
   if (!S.sj[S.sem]) {
@@ -106,6 +111,7 @@ function rendre(){
   h += '<div class="card"><h2>Mes disponibilités</h2>';
   var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0];
   C.jours.forEach(function(j, i){
+    if (passeE(W.cle, i)) return;
     var J = JS()[i];
     var fer = W.feries.filter(function(f){ return f.i === i; })[0];
     if (fer) {
@@ -158,7 +164,7 @@ function envoyer(){
   var jours = [], pb = '';
   var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0];
   JS().forEach(function(J, i){
-    if (W.feries.some(function(f){ return f.i === i; })) { jours.push(''); return; }
+    if (passeE(W.cle, i) || W.feries.some(function(f){ return f.i === i; })) { jours.push(''); return; }
     if (J.mode === 'jour') { jours.push('JOUR'); return; }
     if (J.mode === 'arr') { jours.push('ARR'); return; }
     if (J.mode !== 'plages') { jours.push(''); return; }
