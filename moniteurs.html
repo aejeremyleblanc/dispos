@@ -82,6 +82,16 @@ select.mini{width:auto;padding:6px;font-size:13px;margin-top:8px}
 .resume{font-size:13px;color:#555;margin:0 0 8px}
 .pt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;flex:none;vertical-align:-1px}
 .legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#555;margin:0 0 8px}
+.act{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.act .lien{font-size:13px;font-weight:700;padding:6px 0}
+.ctrl select.sup{background:#fff;border-color:#e0b4b4;color:#a33;font-weight:600}
+.ov{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.mod{background:#fff;border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:520px;max-height:88vh;overflow:auto;box-sizing:border-box}
+.e-j{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-top:1px solid #f0eee8}
+.e-n{width:80px;font-weight:600;font-size:14px}
+.e-j select{flex:1;width:auto;padding:8px;margin:0}
+.e-c{width:100%;margin:0}
+.e-ok{background:#111;color:#c9a227;border:0;border-radius:12px;padding:14px;width:100%;font-size:16px;font-weight:700;margin-top:12px;cursor:pointer;font-family:inherit}
 </style></head><body>
 <header><div class="top"><div style="display:flex;align-items:center;gap:12px"><img src="logo.jpg" alt="" style="width:54px;height:54px;border-radius:50%;flex:none;background:#fff"><div><div class="ecole">Auto-école Jérémy Leblanc</div><h1 id="titre">Planning moniteur</h1></div></div>
 <div><button class="maj" onclick="charger()">↻ Actualiser</button> <button class="lien" id="quit" style="display:none" onclick="quitter()">Sortir</button></div></div></header>
@@ -166,7 +176,7 @@ function rendre(){
   var SANS = (D.sansDispo || []).filter(function(x){ return x.s === V.s && (V.f === 'Tous' || x.moniteur === V.f); });
   h += '<div class="chips">' + [['planning','Vue planning'],['details','Vue détaillée'],['sans','Sans dispo (' + SANS.length + ')']].map(function(o){
     return '<button class="chip' + (V.vue === o[0] ? ' on' : '') + '" onclick="V.vue=&quot;' + o[0] + '&quot;;rendre()">' + o[1] + '</button>'; }).join('') + '</div>';
-  if (V.vue === 'planning' && D.admin) h += '<div class="ctrl-i" style="margin:0 4px 8px">👆 Touche un élève pour changer son statut ou son moniteur</div>';
+  if (D.admin) h += '<div class="top" style="margin:0 4px 8px"><span class="ctrl-i" style="margin:0">' + (V.vue === 'planning' ? '👆 Touche un élève pour le modifier' : '') + '</span><button class="lien" style="font-weight:700" onclick="editer()">＋ Saisir des dispos</button></div>';
   if (V.vue === 'sans') {
     h += '<div class="resume">Élèves des 8 dernières semaines qui n’ont donné <b>aucune dispo</b> pour la semaine du ' + esc(D.semaines[V.s].replace('Semaine du ', '')) + ' :</div>';
     if (!SANS.length) h += '<div class="vide">Tout le monde a rempli 👍</div>';
@@ -178,6 +188,8 @@ function rendre(){
       });
       h += '</div>';
     }
+    if ((D.retires || []).length) h += '<details style="margin-top:16px"><summary class="ctrl-i" style="cursor:pointer">Élèves retirés de l’appli (' + D.retires.length + ')</summary><div class="tl" style="margin-top:6px">' +
+      D.retires.map(function(r){ return '<div class="tl-row" style="justify-content:space-between;padding:6px 0;cursor:default"><span><b>' + esc(r.nom) + '</b> <small style="color:#999">' + esc(r.statut.replace('Retiré – ', '')) + '</small></span><button class="lien" onclick="remettre(&quot;' + esc(r.nom) + '&quot;)">Remettre</button></div>'; }).join('') + '</div></details>';
     document.getElementById('app').innerHTML = h;
     return;
   }
@@ -260,7 +272,73 @@ function ctrl(l){
   if (bl) h += '<span class="ctrl-i">→ choisis un statut « Réglé », « En formation »… pour attribuer un moniteur</span>';
   else h += '<select class="mini" onchange="changer(this, &quot;' + n + '&quot;)"><option value="">Moniteur : ' + esc(l.moniteur) + ' ▾</option>' +
     D.moniteurs.filter(function(m){ return m !== 'À attribuer' && m !== l.moniteur; }).map(function(m){ return '<option>' + m + '</option>'; }).join('') + '</select>';
+  h += '<div class="act"><button class="lien" onclick="editer(&quot;' + n + '&quot;)">✏️ Modifier ses dispos</button>' +
+    '<select class="mini sup" style="margin:0" onchange="retirer(this, &quot;' + n + '&quot;)"><option value="">🗑 Retirer…</option>' +
+    (D.motifs || []).map(function(m){ return '<option>' + esc(m) + '</option>'; }).join('') + '</select></div>';
   return h + '</div>';
+}
+function retirer(sel, nom){
+  var m = sel.value; sel.value = ''; if (!m) return;
+  if (!confirm('Retirer ' + nom + ' de l’appli (' + m + ') ?\nIl ne sera plus affiché. Tu pourras le remettre depuis « Sans dispo ».')) return;
+  google.script.run.withSuccessHandler(charger).withFailureHandler(function(e){ alert(e.message); }).changerStatut(CODE, nom, 'Retiré – ' + m);
+}
+function remettre(nom){
+  google.script.run.withSuccessHandler(charger).withFailureHandler(function(e){ alert(e.message); }).changerStatut(CODE, nom, 'En formation');
+}
+// ---- Saisie des dispos par un moniteur ----
+var E = null;
+function p2(n){ return ('0' + n).slice(-2); }
+function nomsConnus(){ var o = {}; D.lignes.concat(D.sansDispo || []).forEach(function(l){ o[l.nom] = 1; }); return Object.keys(o).sort(function(a, b){ return a.localeCompare(b); }); }
+function editer(nom, s, neuf){
+  s = s == null ? V.s : s;
+  var l = nom ? D.lignes.filter(function(x){ return x.s === s && x.nom === nom; })[0] : null;
+  E = { nom: nom || '', s: s, neuf: neuf != null ? neuf : !nom, rq: l ? l.rq || '' : '', lieux: l ? l.lieux : [], t: {},
+    j: JC.map(function(x, i){ return l ? l.jours[i] : ''; }) };
+  dessinerE();
+}
+function txtC(v){ return v && v !== 'JOUR' && v !== 'ARR' && v !== 'C' ? v.split(';').map(function(p){ return p.split('-').map(function(t){ return hh(mn(t)); }).join('-'); }).join(', ') : ''; }
+function modeE(i, m){ var v = E.j[i]; E.j[i] = m === 'J' ? 'JOUR' : m === 'A' ? 'ARR' : m === 'C' ? (v && v !== 'JOUR' && v !== 'ARR' ? v : 'C') : ''; dessinerE(); }
+function dessinerE(){
+  var FER = (D.feries && D.feries[E.s]) || [];
+  var h = '<div class="ov" onclick="if(event.target===this)fermerE()"><div class="mod"><div class="top"><b>✏️ Dispos d’un élève</b><button class="lien" onclick="fermerE()">✕ Fermer</button></div>';
+  if (E.neuf) h += '<label>Élève</label><input list="e-noms" value="' + esc(E.nom) + '" oninput="E.nom=this.value" onchange="E.nom=this.value;rechE()" placeholder="Nom et prénom"><datalist id="e-noms">' +
+    nomsConnus().map(function(n){ return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>';
+  else h += '<div style="font-size:17px;font-weight:700;margin:8px 0 2px">' + esc(E.nom) + '</div>';
+  h += '<label>Semaine</label><select onchange="E.s=+this.value;rechE()">' + D.semaines.map(function(s, i){ return '<option value="' + i + '"' + (i === E.s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>';
+  JC.forEach(function(x, i){
+    var f = FER.some(function(y){ return y.i === i; }), v = E.j[i] || '', m = v === 'JOUR' ? 'J' : v === 'ARR' ? 'A' : v ? 'C' : '';
+    h += '<div class="e-j"><span class="e-n">' + JL[i] + '</span>' + (f ? '<span class="ctrl-i" style="margin:0">férié</span>' :
+      '<select onchange="modeE(' + i + ',this.value)">' + [['', 'Pas dispo'], ['J', 'Toute la journée'], ['C', 'Créneaux'], ['A', 'Peut s’arranger']].map(function(o){
+        return '<option value="' + o[0] + '"' + (o[0] === m ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+      (m === 'C' ? '<input class="e-c" placeholder="ex : 8h-10h, 17h-19h" value="' + esc(E.t[i] != null ? E.t[i] : txtC(v)) + '" oninput="E.t[' + i + ']=this.value">' : '')) + '</div>';
+  });
+  h += '<label>Remarque (facultatif)</label><input value="' + esc(E.rq) + '" oninput="E.rq=this.value">';
+  h += '<div class="err" id="e-err"></div><button class="e-ok" id="e-ok" onclick="validerE()">Enregistrer</button></div></div>';
+  var o = document.getElementById('ov'); if (!o) { o = document.createElement('div'); o.id = 'ov'; document.body.appendChild(o); }
+  o.innerHTML = h;
+}
+function rechE(){ var nf = E.neuf, ex = D.lignes.some(function(x){ return x.nom === E.nom; }); editer(E.nom, E.s, nf); }
+function fermerE(){ var o = document.getElementById('ov'); if (o) o.innerHTML = ''; E = null; }
+function parseC(s){
+  var out = [], re = /(\d{1,2})(?:\s*[h:]\s*(\d{2}))?\s*h?\s*(?:-|à|a)\s*(\d{1,2})(?:\s*[h:]\s*(\d{2}))?/gi, m;
+  while ((m = re.exec(s))) { var a = p2(m[1]) + ':' + (m[2] || '00'), b = p2(m[3]) + ':' + (m[4] || '00'); if (a < b) out.push(a + '-' + b); }
+  return out.join(';');
+}
+function validerE(){
+  var err = document.getElementById('e-err'), pb = '';
+  function ko(t){ err.textContent = t; err.style.display = 'block'; }
+  if (!E.nom.trim()) return ko('Indique le nom de l’élève.');
+  var jours = E.j.map(function(v, i){
+    if (!v || v === 'JOUR' || v === 'ARR') return v || '';
+    var t = E.t[i] != null ? E.t[i] : txtC(v), r = parseC(t);
+    if (!r) pb = pb || JL[i];
+    return r;
+  });
+  if (pb) return ko('Créneau non compris pour ' + pb.toLowerCase() + ' (ex : 8h-10h, 17h-19h).');
+  var b = document.getElementById('e-ok'); b.disabled = true; b.textContent = 'Enregistrement…';
+  google.script.run.withSuccessHandler(function(){ V.s = E.s; fermerE(); charger(); })
+    .withFailureHandler(function(e){ b.disabled = false; b.textContent = 'Enregistrer'; ko(e.message); })
+    .saisieMoniteur(CODE, { nom: E.nom.trim(), semaine: D.cles[E.s], jours: jours, rq: E.rq, lieux: E.lieux });
 }
 function changerSt(sel, nom){
   if (!sel.value) return;
