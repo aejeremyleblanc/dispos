@@ -178,12 +178,20 @@ function aujourdhui(){
   var i = (D.cles || []).indexOf(cle);
   V.s = i < 0 ? 0 : i; V.j = i < 0 ? 0 : w - 1; V.init = true;
 }
+// Jour déjà passé ? (on ne l'affiche plus)
+function passe(s, i){
+  var c = (D.cles || [])[s]; if (!c) return false;
+  var p = c.split('-'), d = new Date(+p[0], p[1] - 1, +p[2] + i), t = new Date(); t.setHours(0, 0, 0, 0);
+  return d < t;
+}
 function rendre(){
   if (!V.init) aujourdhui();
+  if (passe(V.s, 5)) V.s = Math.min(V.s + 1, D.semaines.length - 1);
+  if (passe(V.s, V.j)) { for (var k = 0; k < 6; k++) if (!passe(V.s, k)) { V.j = k; break; } }
   var h = (D.horsLigne ? '<div class="hl">📴 Hors connexion – planning enregistré le ' + new Date(D.horsLigne).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) + '. Lecture seule : touche ↻ Actualiser quand le réseau revient.</div>' : '') + '<div class="chips">';
   var NV = {}; D.lignes.forEach(function(l){ if (nouveau(l)) NV[l.nom] = 1; }); NV = Object.keys(NV).sort(function(a, b){ return a.localeCompare(b); });
   if (NV.length) h = h.replace('<div class="chips">', function(){ return '<div class="nv"><div class="t">🔔 <b>' + NV.length + ' élève' + (NV.length > 1 ? 's ont' : ' a') + ' rempli ses dispos</b> depuis ta dernière visite : ' + NV.map(esc).join(', ') + '</div>' + (D.horsLigne ? '' : '<button onclick="vu()">✓ Vu</button>') + '</div><div class="chips">'; });
-  D.semaines.forEach(function(s, i){ h += '<button class="chip' + (V.s === i ? ' on' : '') + '" onclick="V.s=' + i + ';rendre()">' + esc(s.replace('Semaine du ', '')) + (D.lignes.some(function(l){ return l.s === i && nouveau(l); }) ? '<span class="pt-nv"></span>' : '') + '</button>'; });
+  D.semaines.forEach(function(s, i){ if (passe(i, 5)) return; h += '<button class="chip' + (V.s === i ? ' on' : '') + '" onclick="V.s=' + i + ';rendre()">' + esc(s.replace('Semaine du ', '')) + (D.lignes.some(function(l){ return l.s === i && nouveau(l); }) ? '<span class="pt-nv"></span>' : '') + '</button>'; });
   h += '</div>';
   if (D.admin) {
     h += '<div class="chips">';
@@ -197,6 +205,7 @@ function rendre(){
   h += '<div class="chips">';
   var FER = (D.feries && D.feries[V.s]) || [], DAT = (D.dates && D.dates[V.s]) || [];
   JC.forEach(function(j, i){
+    if (passe(V.s, i)) return;
     var f = FER.some(function(x){ return x.i === i; });
     h += '<button class="chip' + (V.j === i ? ' on' : '') + '" style="' + (f ? 'opacity:.45' : '') + '" onclick="V.j=' + i + ';rendre()">' + j + ' ' + (DAT[i] || '').slice(0, 2) +
       (f ? '<span class="n">férié</span>' : '<span class="n">' + lignes(V.s, i).length + '</span>' + (lignes(V.s, i).some(nouveau) ? '<span class="pt-nv"></span>' : '')) + '</button>';
