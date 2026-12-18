@@ -73,7 +73,7 @@ function JS(){
     var prec = C.semaines.map(function(s){ return s.cle; }).filter(function(c){ return c < S.sem && S.sj[c]; }).pop();
     S.sj[S.sem] = C.jours.map(function(x, i){
       var P = prec && S.sj[prec][i];
-      return P && P.rec && P.mode !== 'non' ? JSON.parse(JSON.stringify(P)) : { mode:'non', plages:[] };
+      return P && P.rec ? JSON.parse(JSON.stringify(P)) : { mode:'non', plages:[] };
     });
   }
   return S.sj[S.sem];
@@ -125,11 +125,13 @@ function rendre(){
       });
       h += '<button class="ajout" onclick="ajout(' + i + ')">+ Ajouter un créneau</button>';
     }
-    if (J.mode && J.mode !== 'non') {
-      h += '<div class="rj"><div class="rj-q">Cette dispo, c’est :</div><div class="seg seg-rj">' +
+    {
+      h += '<div class="rj"><div class="rj-q">' + (J.mode && J.mode !== 'non' ? 'Cette dispo' : 'Ce « pas dispo »') + ', c’est :</div><div class="seg seg-rj">' +
         '<button class="' + (!J.rec ? 'on' : '') + '" onclick="JS()[' + i + '].rec=false;rendre()">Seulement le ' + j.toLowerCase() + ' ' + W.dates[i] + '</button>' +
         '<button class="' + (J.rec ? 'on' : '') + '" onclick="JS()[' + i + '].rec=true;rendre()">↻ Tous les ' + j.toLowerCase() + 's</button></div>' +
-        (J.rec ? '<div class="rj-i">Reprise automatiquement chaque semaine : tu ne reviens que si ça change.</div>' : '') + '</div>';
+        (J.rec ? '<div class="rj-i">' + (J.mode && J.mode !== 'non' ? 'Reprise' : 'Pas dispo') + ' automatiquement chaque semaine : tu ne reviens que si ça change.</div>' : '') + '</div>';
+    }
+    if (J.mode && J.mode !== 'non') {
       if (J.lieu || J.dep || J.fin || J.inf) {
         h += '<div class="plage"><input placeholder="Départ (ex : lycée, domicile…)" value="' + esc(J.dep || '') + '" oninput="JS()[' + i + '].dep=this.value"></div>' +
              '<div class="plage"><input placeholder="Fin (ex : domicile, travail…)" value="' + esc(J.fin || '') + '" oninput="JS()[' + i + '].fin=this.value"></div>' +
