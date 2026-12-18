@@ -25,6 +25,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .x{border:0;background:#f1e9e9;color:#a33;border-radius:8px;width:40px;height:40px;font-size:18px;flex:none;cursor:pointer}
 .rj-b{margin:8px 8px 0 0;border:1px solid #d6d2c4;background:#fff;color:#555;font-size:13px;font-weight:600;padding:6px 10px;border-radius:20px;cursor:pointer;font-family:inherit}
 .rj-b.on{background:#111;border-color:#111;color:#c9a227}
+.rj{margin-top:10px;padding:8px 10px;background:#faf8f2;border-radius:10px}
+.rj-q{font-size:12px;font-weight:700;color:#8a7020;margin-bottom:6px}
+.seg-rj button{font-size:13px;padding:9px 6px}
+.seg-rj button.on{background:#c9a227;color:#111;border-color:#c9a227}
+.rj-i{font-size:12px;color:#6b5300;margin-top:6px}
 .lieu-b{margin-top:8px;border:0;background:none;color:#8a7020;font-size:13px;font-weight:600;padding:4px 0;cursor:pointer;font-family:inherit;text-align:left}
 .ajout{margin-top:8px;border:1px dashed #c9a227;background:#fffbea;color:#8a7020;border-radius:10px;padding:10px;width:100%;font-weight:600;font-size:14px;cursor:pointer;font-family:inherit}
 .switch{display:flex;align-items:center;gap:12px;cursor:pointer}
@@ -121,7 +126,10 @@ function rendre(){
       h += '<button class="ajout" onclick="ajout(' + i + ')">+ Ajouter un créneau</button>';
     }
     if (J.mode && J.mode !== 'non') {
-      h += '<button class="rj-b' + (J.rec ? ' on' : '') + '" onclick="JS()[' + i + '].rec=!JS()[' + i + '].rec;rendre()">↻ Chaque ' + j.toLowerCase() + (J.rec ? ' ✓' : '') + '</button>';
+      h += '<div class="rj"><div class="rj-q">Cette dispo, c’est :</div><div class="seg seg-rj">' +
+        '<button class="' + (!J.rec ? 'on' : '') + '" onclick="JS()[' + i + '].rec=false;rendre()">Seulement le ' + j.toLowerCase() + ' ' + W.dates[i] + '</button>' +
+        '<button class="' + (J.rec ? 'on' : '') + '" onclick="JS()[' + i + '].rec=true;rendre()">↻ Tous les ' + j.toLowerCase() + 's</button></div>' +
+        (J.rec ? '<div class="rj-i">Reprise automatiquement chaque semaine : tu ne reviens que si ça change.</div>' : '') + '</div>';
       if (J.lieu || J.dep || J.fin || J.inf) {
         h += '<div class="plage"><input placeholder="Départ (ex : lycée, domicile…)" value="' + esc(J.dep || '') + '" oninput="JS()[' + i + '].dep=this.value"></div>' +
              '<div class="plage"><input placeholder="Fin (ex : domicile, travail…)" value="' + esc(J.fin || '') + '" oninput="JS()[' + i + '].fin=this.value"></div>' +
@@ -134,7 +142,6 @@ function rendre(){
   });
   h += '</div>';
 
-  h += '<div class="muted" style="margin:-6px 4px 14px">↻ = ce jour-là est repris automatiquement les semaines suivantes : tu ne reviens que si ça change.</div>';
   h += '<div class="card"><h2>Remarque</h2><textarea rows="3" placeholder="Facultatif" oninput="sv(&quot;rq&quot;,this.value)">' + esc(S.rq) + '</textarea></div>';
   document.getElementById('app').innerHTML = h;
 }
