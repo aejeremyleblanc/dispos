@@ -235,7 +235,7 @@ function rendre(){
   }).sort(function(a, b){ return a.p[0][0] - b.p[0][0]; });
 
   var SANS = (D.sansDispo || []).filter(function(x){ return x.s === V.s && (V.f === 'Tous' || x.moniteur === V.f); });
-  h += '<div class="chips">' + [['planning','Planning'],['details','Détaillée'],['semaine','Semaine'],['sans','Sans dispo (' + SANS.length + ')']].map(function(o){
+  h += '<div class="chips">' + [['planning','Planning'],['semaine','Semaine'],['details','Détaillée'],['sans','Sans dispo (' + SANS.length + ')']].map(function(o){
     return '<button class="chip' + (V.vue === o[0] ? ' on' : '') + '" onclick="V.vue=&quot;' + o[0] + '&quot;;rendre()">' + o[1] + '</button>'; }).join('') + '</div>';
   if (D.admin) h += '<div class="top" style="margin:0 4px 8px"><span class="ctrl-i" style="margin:0">' + (V.vue === 'planning' ? '👆 Touche un élève pour le modifier' : '') + '</span><button class="lien" style="font-weight:700" onclick="editer()">＋ Saisir des dispos</button></div>';
   if (V.vue === 'semaine') {
