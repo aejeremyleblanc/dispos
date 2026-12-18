@@ -14,6 +14,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .seg button,.chip{flex:1;padding:11px 8px;border:1px solid #d6d2c4;background:#fff;border-radius:10px;font-size:14px;font-weight:600;color:#444;cursor:pointer;font-family:inherit}
 .seg button.on,.chip.on{background:#111;color:#fff;border-color:#111}
 .seg2 button{flex:1 1 40%}
+.edt{background:linear-gradient(135deg,#111 0%,#2a2416 100%);color:#fff;border-radius:16px;padding:20px 16px 14px;margin-bottom:14px;text-align:center;border:2px solid #c9a227;box-shadow:0 4px 14px rgba(201,162,39,.25)}
+.edt-t{color:#c9a227;font-size:22px;font-weight:800;line-height:1.2}
+.edt-s{font-size:17px;line-height:1.4;margin:8px 0 14px}.edt-s b{color:#ffe08a}
+.edt-b{width:100%;background:#c9a227;color:#111;border:0;border-radius:12px;padding:16px 12px;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #8a7020}
+.edt-b:active{transform:translateY(2px);box-shadow:0 1px 0 #8a7020}
+.edt-p{font-size:14px;color:#ddd;margin-top:8px}
+.edt-w{margin-top:12px;background:#fff3c4;color:#5c4500;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.4;text-align:left}
+.edt-m{margin-top:10px;background:#fff;color:#1a1a1a;border-radius:10px;padding:12px;font-size:15px;line-height:1.45;text-align:left}
+.edt-r{font-size:12px;color:#aaa;margin-top:10px}
 .seg button.on.vert{background:#6aa84f;border-color:#6aa84f}
 .jour{border-top:1px solid #eee;padding:12px 0}
 .jour:first-of-type{border-top:0;padding-top:0}
@@ -42,10 +51,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .err{background:#fdecea;color:#a33;padding:12px;border-radius:10px;margin-bottom:12px;display:none}
 .ok{text-align:center;padding:30px 16px}
 .ok .big{font-size:54px}
-.muted{color:#777;font-size:13px}
+.muted{color:#555;font-size:14px;line-height:1.4}
 </style><style>
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
 .chip{flex:none;padding:9px 12px;font-size:13px}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chips.filt{align-items:center;margin-top:-4px}.chips.filt .fl{font-size:13px;color:#777}
 .chip .n{display:inline-block;min-width:20px;margin-left:4px;padding:1px 6px;border-radius:10px;background:#eee;color:#333;font-size:12px}
 .chip.on .n{background:#c9a227;color:#111}
 .echelle{display:flex;justify-content:space-between;font-size:11px;color:#999;margin:0 2px 6px}
@@ -215,14 +226,11 @@ function rendre(){
   D.semaines.forEach(function(s, i){ if (passe(i, 5)) return; h += '<button class="chip' + (V.s === i ? ' on' : '') + '" onclick="V.s=' + i + ';rendre()">' + esc(s.replace('Semaine du ', '')) + (D.lignes.some(function(l){ return l.s === i && nouveau(l); }) ? '<span class="pt-nv"></span>' : '') + '</button>'; });
   h += '</div>';
   if (D.admin) {
-    h += '<div class="chips">';
-    var AT = {}; D.lignes.concat(D.sansDispo || []).forEach(function(l){ if (l.moniteur === 'À attribuer') AT[l.nom] = 1; }); AT = Object.keys(AT).length;
-    ['Tous', 'À attribuer', 'Boîte auto'].concat(D.moniteurs.filter(function(m){ return m !== 'À attribuer'; })).forEach(function(m){
-      var c = m === 'Boîte auto' ? '#cc0000' : D.couleurs[m];
-      h += '<button class="chip' + (V.f === m ? ' on' : '') + '" onclick="V.f=&quot;' + m + '&quot;;rendre()">' +
-        (c ? '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + c + ';margin-right:5px"></span>' : '') + esc(m) + (m === 'À attribuer' && AT ? '<span class="n" style="background:#ff6d00;color:#fff">' + AT + '</span>' : '') + '</button>';
-    });
-    h += '</div>';
+    var AT = {}; D.lignes.forEach(function(l){ if (l.moniteur === 'À attribuer') AT[l.nom] = 1; }); AT = Object.keys(AT).length;
+    var puce = function(m, c){ return '<button class="chip' + (V.f === m ? ' on' : '') + '" onclick="V.f=&quot;' + m + '&quot;;rendre()">' +
+        (c ? '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + c + ';margin-right:5px"></span>' : '') + esc(m) + (m === 'À attribuer' && AT ? '<span class="n" style="background:#ff6d00;color:#fff">' + AT + '</span>' : '') + '</button>'; };
+    h += '<div class="chips wrap">' + ['Tous'].concat(D.moniteurs.filter(function(m){ return m !== 'À attribuer'; })).map(function(m){ return puce(m, D.couleurs[m]); }).join('') + '</div>';
+    h += '<div class="chips wrap filt"><span class="fl">Voir aussi :</span>' + puce('À attribuer', '#ff6d00') + puce('Boîte auto', '#cc0000') + '</div>';
   }
   h += '<div class="chips">';
   var FER = (D.feries && D.feries[V.s]) || [], DAT = (D.dates && D.dates[V.s]) || [];
@@ -242,8 +250,8 @@ function rendre(){
     return { l:l, p:l.jours[V.j].split(';').map(function(x){ var a = x.split('-'); return [mn(a[0]), mn(a[1])]; }) };
   }).sort(function(a, b){ return a.p[0][0] - b.p[0][0]; });
 
-  var SANS = (D.sansDispo || []).filter(function(x){ return x.s === V.s && okF(x); });
-  h += '<div class="chips">' + [['planning','Planning'],['semaine','Semaine'],['details','Détaillée'],['sans','Sans dispo (' + SANS.length + ')']].map(function(o){
+  if (V.vue !== 'semaine') V.vue = 'planning';
+  h += '<div class="chips">' + [['planning','Planning'],['semaine','Semaine']].map(function(o){
     return '<button class="chip' + (V.vue === o[0] ? ' on' : '') + '" onclick="V.vue=&quot;' + o[0] + '&quot;;rendre()">' + o[1] + '</button>'; }).join('') + '</div>';
   if (D.admin) h += '<div class="top" style="margin:0 4px 8px"><span class="ctrl-i" style="margin:0">' + (V.vue === 'planning' ? '👆 Touche un élève pour le modifier' : '') + '</span><span><button class="lien" style="font-weight:700" onclick="chercher()">🔍 Élève</button> <button class="lien" style="font-weight:700" onclick="editer()">＋ Saisir</button></span></div>';
   if (ferJ && (V.vue === 'planning' || V.vue === 'details')) { document.getElementById('app').innerHTML = h + '<div class="vide">Jour férié (' + esc(ferJ.nom) + ') : pas de leçon.</div>'; return; }
@@ -389,7 +397,7 @@ function autres(nom, m){
 }
 function retirer(sel, nom){
   var m = sel.value; sel.value = ''; if (!m) return;
-  if (!confirm('Retirer ' + nom + ' de l’appli (' + m + ') ?\nIl ne sera plus affiché. Tu pourras le remettre depuis « Sans dispo ».')) return;
+  if (!confirm('Retirer ' + nom + ' de l’appli (' + m + ') ?\nIl ne sera plus affiché. Tu pourras le remettre depuis « 🔍 Élève ».')) return;
   google.script.run.withSuccessHandler(charger).withFailureHandler(function(e){ alert(e.message); }).changerStatut(CODE, nom, 'Retiré – ' + m);
 }
 function remettre(nom){
@@ -424,7 +432,9 @@ function chercher(){
   var h = '<div class="ov" onclick="if(event.target===this)fermerE()"><div class="mod"><div class="top"><b>🔍 Voir un élève</b><button class="lien" onclick="fermerE()">✕ Fermer</button></div>' +
     '<label>Nom de l’élève</label><input id="q-nom" list="q-noms" placeholder="Commence à taper…" onchange="if(nomsConnus().indexOf(this.value)>=0)fiche(this.value)"><datalist id="q-noms">' +
     nomsConnus().map(function(n){ return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
-    '<button class="e-ok" onclick="var v=document.getElementById(&quot;q-nom&quot;).value;if(v)fiche(v)">Voir ses semaines</button></div></div>';
+    '<button class="e-ok" onclick="var v=document.getElementById(&quot;q-nom&quot;).value;if(v)fiche(v)">Voir ses semaines</button>' +
+    ((D.retires || []).length && D.admin ? '<details style="margin-top:16px"><summary class="ctrl-i" style="cursor:pointer">Élèves retirés de l’appli (' + D.retires.length + ')</summary><div class="tl" style="margin-top:6px">' +
+      D.retires.map(function(r){ return '<div class="tl-row" style="justify-content:space-between;padding:6px 0;cursor:default"><span><b>' + esc(r.nom) + '</b> <small style="color:#999">' + esc(r.statut.replace('Retiré – ', '')) + '</small></span><button class="lien" onclick="fermerE();remettre(&quot;' + esc(r.nom) + '&quot;)">Remettre</button></div>'; }).join('') + '</div></details>' : '') + '</div></div>';
   var o = document.getElementById('ov'); if (!o) { o = document.createElement('div'); o.id = 'ov'; document.body.appendChild(o); }
   o.innerHTML = h;
 }
