@@ -111,7 +111,7 @@ function rendre(){
   h += '</div><div class="muted" style="margin-top:8px">Chaque semaine se remplit à part : change de semaine en haut pour la suivante. Seuls les jours ↻ sont repris automatiquement.</div></div>';
 
   h += '<div class="card"><button class="edt-b" onclick="document.getElementById(&quot;edt-f&quot;).click()">📸 Remplir avec mon emploi du temps</button>' +
-    '<div class="muted" style="margin-top:8px">Prends en photo ton emploi du temps (ou choisis une capture d’écran, un PDF) : tes dispos se remplissent toutes seules, tu vérifies puis tu envoies. L’image est lue par une IA de Google et n’est pas conservée par l’auto-école.</div>' +
+    '<div class="muted" style="margin-top:8px">Prends en photo ton emploi du temps, bien à plat et dans le bon sens (ou choisis une capture d’écran, un PDF) : tes dispos se remplissent toutes seules, tu vérifies puis tu envoies. L’image est lue par une IA de Google et n’est pas conservée par l’auto-école.</div>' +
     (S.edtMsg ? '<div class="edt-m">' + S.edtMsg + '</div>' : '') + '</div>';
   h += '<div class="card"><h2>Mes disponibilités</h2>';
   var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0];
@@ -163,7 +163,7 @@ function rendre(){
   f.onchange = function(){ var x = this.files[0]; this.value = ''; lireEdtF(x); }; document.body.appendChild(f); })();
 function lireEdtF(file){
   if (!file) return;
-  S.edtMsg = '⏳ Lecture de ton emploi du temps… (10 à 30 secondes)'; rendre();
+  S.edtMsg = '⏳ Lecture de ton emploi du temps… (jusqu’à 1 minute, reste sur la page)'; rendre();
   function fin(data, mime){
     google.script.run.withSuccessHandler(appliquerEdt).withFailureHandler(function(e){ S.edtMsg = '⚠️ ' + esc(e.message); rendre(); }).lireEdt({ data: data, mime: mime });
   }
