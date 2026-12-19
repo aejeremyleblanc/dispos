@@ -1,10 +1,21 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>Planning moniteurs – Auto-école Jérémy Leblanc</title><style>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>Disponibilités élèves – Auto-école Jérémy Leblanc</title>
+<link rel="manifest" href="manifest-moniteurs.webmanifest"><meta name="theme-color" content="#111111">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Dispos élèves"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f4f2ec;color:#1a1a1a;font-size:16px}
 header{background:#111;color:#fff;padding:16px 18px 14px;border-bottom:3px solid #c9a227}
 header .ecole{color:#c9a227;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
 header h1{margin:4px 0 0;font-size:21px}
 main{max-width:640px;margin:0 auto;padding:14px 14px 90px}
+.pied{text-align:center;font-size:13px;margin:0 0 24px;padding:0 14px}.pied a{color:#8a7020}
+.pied-e{margin-top:-70px;padding-bottom:100px}
+.inst{display:flex;align-items:center;gap:10px;max-width:612px;margin:12px auto 0;background:#111;color:#fff;border:1px solid #c9a227;border-radius:14px;padding:10px 10px 10px 12px}
+.inst img{width:42px;height:42px;border-radius:10px;flex:none}
+.inst-t{flex:1;font-size:13px;line-height:1.35}.inst-t b{color:#c9a227}.inst-t span{display:block;color:#ddd}.inst-t span b{color:#fff}
+.inst-b{flex:none;background:#c9a227;color:#111;border:0;border-radius:10px;padding:9px 12px;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer}
+.inst-f{flex:none;background:none;border:0;color:#999;font-size:18px;padding:4px;cursor:pointer}
 .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
 .card h2{margin:0 0 12px;font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:#8a7020}
 label{display:block;font-size:13px;color:#555;margin:10px 0 4px}
@@ -78,6 +89,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .piste i{position:absolute;top:0;bottom:0;border-radius:5px}
 .info{font-size:13px;color:#555}
 .info a{color:#111;font-weight:600}
+.q-in{width:100%;font-size:17px;padding:13px 12px;border:2px solid #c9a227;border-radius:12px;font-family:inherit;box-sizing:border-box}
+.q-res{max-height:55vh;overflow-y:auto;margin-top:8px}
+.q-it{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #eee;padding:12px 4px;font-size:16px;cursor:pointer;font-family:inherit}
+.q-it small{flex-basis:100%;color:#777;font-size:13px;padding-left:16px}
 .titre-sec{font-size:13px;font-weight:700;color:#8a7020;text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px}
 .vide{text-align:center;color:#999;padding:30px}
 .top{display:flex;justify-content:space-between;align-items:center}
@@ -141,8 +156,8 @@ select.mini{width:auto;padding:6px;font-size:13px;margin-top:8px}
 .e-c{width:100%;margin:0}
 .e-ok{background:#111;color:#c9a227;border:0;border-radius:12px;padding:14px;width:100%;font-size:16px;font-weight:700;margin-top:12px;cursor:pointer;font-family:inherit}
 </style></head><body>
-<header><div class="top"><div style="display:flex;align-items:center;gap:12px"><img src="logo.jpg" alt="" style="width:54px;height:54px;border-radius:50%;flex:none;background:#fff"><div><div class="ecole">Auto-école Jérémy Leblanc</div><h1 id="titre">Planning moniteur</h1></div></div>
-<div><button class="maj" onclick="charger()">↻ Actualiser</button> <button class="lien" id="quit" style="display:none" onclick="quitter()">Sortir</button></div></div></header>
+<header><div class="top"><div style="display:flex;align-items:center;gap:12px"><img src="logo.jpg" alt="" style="width:54px;height:54px;border-radius:50%;flex:none;background:#fff"><div><div class="ecole">Auto-école Jérémy Leblanc</div><h1 id="titre">Disponibilités élèves</h1></div></div>
+<div><button class="lien" id="quit" style="display:none" onclick="quitter()">Sortir</button></div></div></header>
 <main id="app"></main>
 <script>
 var API = "https://script.google.com/macros/s/AKfycbw6d2CPdQz-CREqnNbA-pnbXO8LMkDCFhF1GIX7sYnWV72u5-XhIMpL_25PukL-uag/exec";
@@ -179,24 +194,29 @@ function login(msg){
 }
 function entrer(){ CODE = document.getElementById('code').value.trim(); charger(); }
 function quitter(){ CODE = ''; try { localStorage.removeItem('ajl_code'); } catch (e) {} D = null; login(); }
-function charger(){
+function charger(discret){
   if (!CODE) return login();
-  document.getElementById('app').innerHTML = '<div class="vide">Chargement…</div>';
+  if (!discret) document.getElementById('app').innerHTML = '<div class="vide">Chargement…</div>';
   google.script.run.withSuccessHandler(function(r){
+    if (discret && occupe()) return; // on n'efface pas une fiche ou une saisie en cours
     if (r.erreur) { CODE = ''; return login(r.erreur); }
     D = r; try { localStorage.setItem('ajl_code', CODE); localStorage.setItem('ajl_planning', JSON.stringify({ t: Date.now(), d: r })); } catch (e) {}
-    document.getElementById('titre').textContent = D.admin ? 'Planning de l’équipe' : 'Planning de ' + D.moniteur;
+    document.getElementById('titre').textContent = 'Disponibilités élèves';
     document.getElementById('quit').style.display = 'none';
     rendre();
-  }).withFailureHandler(function(e){ if (!horsLigne()) login(e.message); }).donneesMoniteur(CODE);
+  }).withFailureHandler(function(e){ if (discret) return; if (!horsLigne()) login(e.message); }).donneesMoniteur(CODE);
 }
+// Mise à jour automatique : toutes les 2 minutes et à chaque retour sur l'appli (plus besoin de bouton « Actualiser »)
+function occupe(){ var o = document.getElementById('ov'), a = document.activeElement; return !!(o && o.innerHTML) || !!(a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)); }
+setInterval(function(){ if (D && !document.hidden && !occupe()) charger(true); }, 120000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && D && !occupe()) charger(true); });
 // Hors connexion : on réaffiche le dernier planning chargé, en lecture seule
 function horsLigne(){
   var c = null;
   try { c = JSON.parse(localStorage.getItem('ajl_planning') || 'null'); } catch (e) {}
   if (!c || !c.d) return false;
   D = c.d; D.admin = false; D.horsLigne = c.t;
-  document.getElementById('titre').textContent = 'Planning de l’équipe';
+  document.getElementById('titre').textContent = 'Disponibilités élèves';
   rendre(); return true;
 }
 if ('serviceWorker' in navigator && location.hostname.indexOf('github.io') >= 0) { try { navigator.serviceWorker.register('sw.js').catch(function(){}); } catch (e) {} }
@@ -227,7 +247,7 @@ function rendre(){
   if (!V.init) aujourdhui();
   if (passe(V.s, 5)) V.s = Math.min(V.s + 1, D.semaines.length - 1);
   if (passe(V.s, V.j)) { for (var k = 0; k < 6; k++) if (!passe(V.s, k)) { V.j = k; break; } }
-  var h = (D.horsLigne ? '<div class="hl">📴 Hors connexion – planning enregistré le ' + new Date(D.horsLigne).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) + '. Lecture seule : touche ↻ Actualiser quand le réseau revient.</div>' : '') + '<div class="chips">';
+  var h = (D.horsLigne ? '<div class="hl">📴 Hors connexion – planning enregistré le ' + new Date(D.horsLigne).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) + '. Lecture seule : l’appli se remettra à jour toute seule quand le réseau revient.</div>' : '') + '<div class="chips">';
   var NV = {}; D.lignes.forEach(function(l){ if (nouveau(l)) NV[l.nom] = 1; }); NV = Object.keys(NV).sort(function(a, b){ return a.localeCompare(b); });
   if (NV.length) h = h.replace('<div class="chips">', function(){ return '<div class="nv"><div class="t">🔔 <b>' + NV.length + ' élève' + (NV.length > 1 ? 's ont' : ' a') + ' rempli ses dispos</b> depuis ta dernière visite : ' + NV.map(esc).join(', ') + '</div>' + (D.horsLigne ? '' : '<button onclick="vu()">✓ Vu</button>') + '</div><div class="chips">'; });
   D.semaines.forEach(function(s, i){ if (passe(i, 5)) return; h += '<button class="chip' + (V.s === i ? ' on' : '') + '" onclick="V.s=' + i + ';rendre()">' + esc(s.replace('Semaine du ', '')) + (D.lignes.some(function(l){ return l.s === i && nouveau(l); }) ? '<span class="pt-nv"></span>' : '') + '</button>'; });
@@ -242,7 +262,7 @@ function rendre(){
   h += '<div class="chips">';
   var FER = (D.feries && D.feries[V.s]) || [], DAT = (D.dates && D.dates[V.s]) || [];
   JC.forEach(function(j, i){
-    if (passe(V.s, i) || V.vue === 'semaine') return;
+    return; // pas de choix du jour : la vue Semaine montre toute la semaine
     var f = FER.some(function(x){ return x.i === i; });
     h += '<button class="chip' + (V.j === i ? ' on' : '') + '" style="' + (f ? 'opacity:.45' : '') + '" onclick="V.j=' + i + ';rendre()">' + j + ' ' + (DAT[i] || '').slice(0, 2) +
       (f ? '<span class="n">férié</span>' : '<span class="n">' + lignes(V.s, i).length + '</span>' + (lignes(V.s, i).some(nouveau) ? '<span class="pt-nv"></span>' : '')) + '</button>';
@@ -257,16 +277,15 @@ function rendre(){
     return { l:l, p:l.jours[V.j].split(';').map(function(x){ var a = x.split('-'); return [mn(a[0]), mn(a[1])]; }) };
   }).sort(function(a, b){ return a.p[0][0] - b.p[0][0]; });
 
-  if (V.vue !== 'semaine') V.vue = 'planning';
-  h += '<div class="chips">' + [['planning','Planning'],['semaine','Semaine']].map(function(o){
-    return '<button class="chip' + (V.vue === o[0] ? ' on' : '') + '" onclick="V.vue=&quot;' + o[0] + '&quot;;rendre()">' + o[1] + '</button>'; }).join('') + '</div>';
-  if (D.admin) h += '<div class="top" style="margin:0 4px 8px"><span class="ctrl-i" style="margin:0">' + (V.vue === 'planning' ? '👆 Touche un élève pour le modifier' : '') + '</span><span><button class="lien" style="font-weight:700" onclick="chercher()">🔍 Élève</button> <button class="lien" style="font-weight:700" onclick="editer()">＋ Saisir</button></span></div>';
+  V.vue = 'semaine'; // vue Planning retirée : seule la vue Semaine reste
+  if (D.admin) h += '<div class="top" style="margin:0 4px 8px"><span class="ctrl-i" style="margin:0">' + '👆 Touche un élève pour l’attribuer ou le modifier' + '</span><span><button class="lien" style="font-weight:700" onclick="chercher()">🔍 Élève</button> <button class="lien" style="font-weight:700" onclick="editer()">＋ Saisir</button></span></div>';
   if (ferJ && (V.vue === 'planning' || V.vue === 'details')) { document.getElementById('app').innerHTML = h + '<div class="vide">Jour férié (' + esc(ferJ.nom) + ') : pas de leçon.</div>'; return; }
   if (V.vue === 'semaine') {
     var LW = D.lignes.filter(function(l){ return l.s === V.s && okF(l); });
     var JV = []; for (var k = 0; k < 6; k++) if (!passe(V.s, k)) JV.push(k);
     if (!LW.length) h += '<div class="vide">Aucun élève avec des dispos cette semaine.</div>';
-    var mons = D.moniteurs.filter(function(m){ return (V.f === 'Tous' || V.f === 'Boîte auto' || V.f === m) && LW.some(function(l){ return l.moniteur === m || (V.f === m && sec(l, m)); }); });
+    var mons = D.moniteurs.filter(function(m){ return (V.f === 'Tous' || V.f === 'Boîte auto' || V.f === m) && LW.some(function(l){ return l.moniteur === m || (V.f === m && sec(l, m)); }); })
+      .sort(function(a, b){ return (b === 'À attribuer') - (a === 'À attribuer'); }); // « À attribuer » en premier
     mons.forEach(function(m){
       var L = LW.filter(function(l){ return l.moniteur === m || (V.f === m && sec(l, m)); }).sort(function(a, b){ return a.nom.localeCompare(b.nom); });
       h += '<div class="titre-sec"><span class="pt" style="background:' + (D.couleurs[m] || '#999') + '"></span>' + esc(m) + ' – ' + L.length + ' élève' + (L.length > 1 ? 's' : '') + '</div><div class="sem"><table><tr><th class="n"></th>' +
@@ -437,13 +456,23 @@ function fiche(nom){
 }
 function chercher(){
   var h = '<div class="ov" onclick="if(event.target===this)fermerE()"><div class="mod"><div class="top"><b>🔍 Voir un élève</b><button class="lien" onclick="fermerE()">✕ Fermer</button></div>' +
-    '<label>Nom de l’élève</label><input id="q-nom" list="q-noms" placeholder="Commence à taper…" onchange="if(nomsConnus().indexOf(this.value)>=0)fiche(this.value)"><datalist id="q-noms">' +
-    nomsConnus().map(function(n){ return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
-    '<button class="e-ok" onclick="var v=document.getElementById(&quot;q-nom&quot;).value;if(v)fiche(v)">Voir ses semaines</button>' +
+    '<input id="q-nom" class="q-in" placeholder="Tape un nom ou un prénom…" autocomplete="off" oninput="filtrerQ(this.value)">' +
+    '<div id="q-res" class="q-res"></div>' +
     ((D.retires || []).length && D.admin ? '<details style="margin-top:16px"><summary class="ctrl-i" style="cursor:pointer">Élèves retirés de l’appli (' + D.retires.length + ')</summary><div class="tl" style="margin-top:6px">' +
       D.retires.map(function(r){ return '<div class="tl-row" style="justify-content:space-between;padding:6px 0;cursor:default"><span><b>' + esc(r.nom) + '</b> <small style="color:#999">' + esc(r.statut.replace('Retiré – ', '')) + '</small></span><button class="lien" onclick="fermerE();remettre(&quot;' + esc(r.nom) + '&quot;)">Remettre</button></div>'; }).join('') + '</div></details>' : '') + '</div></div>';
   var o = document.getElementById('ov'); if (!o) { o = document.createElement('div'); o.id = 'ov'; document.body.appendChild(o); }
   o.innerHTML = h;
+  filtrerQ(''); setTimeout(function(){ var q = document.getElementById('q-nom'); if (q) q.focus(); }, 50);
+}
+// Recherche souple : majuscules, accents, ordre nom/prénom et morceaux de mots ne comptent pas (« lukas », « crote », « dolle luk »)
+function sansAcc(t){ return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[-'’]/g, ' '); }
+function filtrerQ(q){
+  var mots = sansAcc(q).split(/s+/).filter(Boolean), r = document.getElementById('q-res'); if (!r) return;
+  var info = {}; D.lignes.concat(D.sansDispo || []).forEach(function(l){ if (!info[l.nom]) info[l.nom] = l; });
+  var L = nomsConnus().filter(function(n){ var t = sansAcc(n + ' ' + (info[n].commune || '')); return mots.every(function(m){ return t.indexOf(m) >= 0; }); });
+  r.innerHTML = (L.length ? '' : '<div class="ctrl-i" style="padding:10px 2px">Aucun élève trouvé.</div>') + L.map(function(n){ var l = info[n];
+    return '<button class="q-it" onclick="fiche(&quot;' + esc(n) + '&quot;)"><span class="pt" style="background:' + (D.couleurs[l.moniteur] || '#ff6d00') + '"></span><b>' + esc(n) + '</b>' +
+      '<small>' + esc([l.moniteur, l.statut, l.commune].filter(Boolean).join(' · ')) + '</small></button>'; }).join('');
 }
 // ---- Saisie des dispos par un moniteur ----
 var E = null;
@@ -513,4 +542,20 @@ function changer(sel, nom){
     .changerMoniteur(CODE, nom, sel.value);
 }
 charger();
-</script></body></html>
+// ---- Icône sur l'écran d'accueil (seulement sur le site GitHub) ----
+if (location.hostname.indexOf('github.io') >= 0) (function(){
+  var std = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  try { if (std || localStorage.getItem('ajl_inst')) return; } catch (e) { if (std) return; }
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), ev = null;
+  var b = document.createElement('div'); b.className = 'inst'; b.style.display = 'none';
+  b.innerHTML = '<img src="icon-192.png" alt=""><div class="inst-t"><b>Ajoute l’appli sur ton téléphone</b><span>' +
+    (ios ? 'Touche <b>Partager</b> (carré avec flèche ⬆️) puis <b>« Sur l’écran d’accueil »</b>' : 'Elle s’ouvrira d’un seul geste, comme une vraie appli') + '</span></div>' +
+    (ios ? '' : '<button class="inst-b">Installer</button>') + '<button class="inst-f" aria-label="Fermer">✕</button>';
+  var app = document.getElementById('app'); app.parentNode.insertBefore(b, app);
+  b.querySelector('.inst-f').onclick = function(){ b.remove(); try { localStorage.setItem('ajl_inst', '1'); } catch (e) {} };
+  if (ios) b.style.display = 'flex';
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); ev = e; b.style.display = 'flex'; });
+  window.addEventListener('appinstalled', function(){ b.remove(); });
+  var ib = b.querySelector('.inst-b'); if (ib) ib.onclick = function(){ if (!ev) return; ev.prompt(); ev.userChoice.then(function(){ b.remove(); }); };
+})();
+</script><p class="pied"><a href="confidentialite.html">🔒 Confidentialité et données personnelles</a></p></body></html>
