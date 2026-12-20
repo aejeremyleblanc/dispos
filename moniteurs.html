@@ -154,6 +154,7 @@ select.mini{width:auto;padding:6px;font-size:13px;margin-top:8px}
 .e-n{width:80px;font-weight:600;font-size:14px}
 .e-j select{flex:1;width:auto;padding:8px;margin:0}
 .e-c{width:100%;margin:0}
+.e-r{width:100%;margin:0;font-size:14px;color:#6b5300;background:#fbf7ea;border-color:#e6d9a8}
 .e-ok{background:#111;color:#c9a227;border:0;border-radius:12px;padding:14px;width:100%;font-size:16px;font-weight:700;margin-top:12px;cursor:pointer;font-family:inherit}
 </style></head><body>
 <header><div class="top"><div style="display:flex;align-items:center;gap:12px"><img src="logo.jpg" alt="" style="width:54px;height:54px;border-radius:50%;flex:none;background:#fff"><div><div class="ecole">Auto-école Jérémy Leblanc</div><h1 id="titre">Disponibilités élèves</h1></div></div>
@@ -482,7 +483,7 @@ function editer(nom, s, neuf){
   s = s == null ? V.s : s;
   var l = nom ? D.lignes.filter(function(x){ return x.s === s && x.nom === nom; })[0] : null;
   E = { nom: nom || '', s: s, neuf: neuf != null ? neuf : !nom, rq: l ? l.rq || '' : '', lieux: l ? l.lieux : [], t: {},
-    j: JC.map(function(x, i){ return l ? l.jours[i] : ''; }) };
+    j: JC.map(function(x, i){ return l ? l.jours[i] : ''; }), r: JC.map(function(x, i){ return l && l.recurJ ? +l.recurJ[i] || 0 : 0; }) };
   dessinerE();
 }
 function txtC(v){ return v && v !== 'JOUR' && v !== 'ARR' && v !== 'C' ? v.split(';').map(function(p){ return p.split('-').map(function(t){ return hh(mn(t)); }).join('-'); }).join(', ') : ''; }
@@ -499,7 +500,9 @@ function dessinerE(){
     h += '<div class="e-j"><span class="e-n">' + JL[i] + '</span>' + (f ? '<span class="ctrl-i" style="margin:0">férié</span>' :
       '<select onchange="modeE(' + i + ',this.value)">' + [['', 'Pas dispo'], ['J', 'Toute la journée'], ['C', 'Créneaux'], ['A', 'Peut s’arranger']].map(function(o){
         return '<option value="' + o[0] + '"' + (o[0] === m ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
-      (m === 'C' ? '<input class="e-c" placeholder="ex : 8h-10h, 17h-19h" value="' + esc(E.t[i] != null ? E.t[i] : txtC(v)) + '" oninput="E.t[' + i + ']=this.value">' : '')) + '</div>';
+      (m === 'C' ? '<input class="e-c" placeholder="ex : 8h-10h, 17h-19h" value="' + esc(E.t[i] != null ? E.t[i] : txtC(v)) + '" oninput="E.t[' + i + ']=this.value">' : '') +
+      (m ? '<select class="e-r" onchange="E.r[' + i + ']=+this.value">' + [[0, 'Cette semaine seulement'], [1, '↻ Chaque semaine'], [2, '↻ 1 sem. sur 2'], [3, '↻ 1 sem. sur 3'], [4, '↻ 1 sem. sur 4']].map(function(o){
+        return '<option value="' + o[0] + '"' + (o[0] === (E.r[i] || 0) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' : '')) + '</div>';
   });
   h += '<label>Remarque (facultatif)</label><input value="' + esc(E.rq) + '" oninput="E.rq=this.value">';
   h += '<div class="err" id="e-err"></div><button class="e-ok" id="e-ok" onclick="validerE()">Enregistrer</button></div></div>';
@@ -527,7 +530,7 @@ function validerE(){
   var b = document.getElementById('e-ok'); b.disabled = true; b.textContent = 'Enregistrement…';
   google.script.run.withSuccessHandler(function(){ V.s = E.s; fermerE(); charger(); })
     .withFailureHandler(function(e){ b.disabled = false; b.textContent = 'Enregistrer'; ko(e.message); })
-    .saisieMoniteur(CODE, { nom: E.nom.trim(), semaine: D.cles[E.s], jours: jours, rq: E.rq, lieux: E.lieux });
+    .saisieMoniteur(CODE, { nom: E.nom.trim(), semaine: D.cles[E.s], jours: jours, rq: E.rq, lieux: E.lieux, recurJ: jours.map(function(v, i){ return v ? E.r[i] || 0 : 0; }) });
 }
 function changerSt(sel, nom){
   if (!sel.value) return;
