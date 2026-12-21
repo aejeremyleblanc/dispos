@@ -303,16 +303,16 @@ function rendre(){
       return '<button class="' + (V.st === st ? 'on' : '') + '" style="--c:' + D.couleursStatut[st] + '" onclick="V.st=(V.st===&quot;' + esc(st) + '&quot;?&quot;&quot;:&quot;' + esc(st) + '&quot;);rendre()"><span class="pt" style="background:' + D.couleursStatut[st] + '"></span>' + esc(st) + ' <b>' + n + '</b></button>'; }).join('') +
       (V.st ? '<button onclick="V.st=&quot;&quot;;rendre()">✕ Tous les statuts</button>' : '') + '</div>';
     var aide = [];
-    if (LW.some(function(l){ return l.moniteur !== V.f && sec(l, V.f); })) aide.push('<span><span class="b2" style="margin:0 2px 0 0">2e</span> = tu es son <b>2e moniteur</b> (touche le nom pour voir son moniteur attitré)</span>');
+    if (LW.some(function(l){ return (l.autres || []).length; })) aide.push('<span><span class="b2" style="margin:0 2px 0 0">2e</span> = <b>2e moniteur</b> de l’élève (touche le nom pour voir son moniteur attitré)</span>');
     if (LW.some(function(l){ return l.ba; })) aide.push('<span><b style="color:#cc0000">Nom en rouge</b> = boîte auto</span>');
     if (LW.some(nouveau)) aide.push('<span><b style="color:#ff6d00">Nom sur fond orange</b> = dispos nouvelles</span>');
     if (aide.length) h += '<div class="aide">' + aide.join('') + '</div>';
     var JV = []; for (var k = 0; k < 6; k++) if (!passe(V.s, k)) JV.push(k);
     if (!LW.length) h += '<div class="vide">Aucun élève avec des dispos cette semaine.</div>';
-    var mons = D.moniteurs.filter(function(m){ return (V.f === 'Tous' || V.f === 'Boîte auto' || V.f === m) && LW.some(function(l){ return l.moniteur === m || (V.f === m && sec(l, m)); }); })
+    var mons = D.moniteurs.filter(function(m){ return (V.f === 'Tous' || V.f === 'Boîte auto' || V.f === m) && LW.some(function(l){ return l.moniteur === m || sec(l, m); }); })
       .sort(function(a, b){ return (b === 'À attribuer') - (a === 'À attribuer'); }); // « À attribuer » en premier
     mons.forEach(function(m){
-      var L = LW.filter(function(l){ return l.moniteur === m || (V.f === m && sec(l, m)); }).sort(function(a, b){ return a.nom.localeCompare(b.nom); });
+      var L = LW.filter(function(l){ return l.moniteur === m || sec(l, m); }).sort(function(a, b){ return a.nom.localeCompare(b.nom); });
       h += '<div class="titre-sec"><span class="pt" style="background:' + (D.couleurs[m] || '#999') + '"></span>' + esc(m) + ' – ' + L.length + ' élève' + (L.length > 1 ? 's' : '') + '</div><div class="sem"><table><tr><th class="n"></th>' +
         JV.map(function(k){ return '<th>' + JC[k] + '<br>' + (DAT[k] || '').slice(0, 2) + '</th>'; }).join('') + '</tr>';
       L.forEach(function(l){
