@@ -143,7 +143,7 @@ select.mini{width:auto;padding:6px;font-size:13px;margin-top:8px}
 .sem th{font-size:10px;color:#8a7020;padding:6px 1px 4px;font-weight:700;line-height:1.2}
 .sem th.n{width:30%}
 .sem td{border-top:1px solid #f0eee8;padding:4px 1px;text-align:center;vertical-align:middle;cursor:pointer}
-.sem td.sn{text-align:left;font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px}
+.sem td.sn{text-align:left;font-weight:600;font-size:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding-left:6px}
 .sem td.sn.ba{color:#cc0000}
 .sem .sj{background:#e3f2e1;color:#2e7d32;font-weight:700;font-size:10px}
 .sem .sp{background:#e3eefa;color:#1565c0;font-weight:700;font-size:9.5px;line-height:1.25}
@@ -154,6 +154,8 @@ select.mini{width:auto;padding:6px;font-size:13px;margin-top:8px}
 .sec-b{display:inline-block;background:#ede4f7;color:#5e3f8c;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px}
 .tl-row.secr{background:repeating-linear-gradient(135deg,#faf7fd,#faf7fd 6px,#f1eaf9 6px,#f1eaf9 12px)}
 .sem td.sn.secn{color:#444}
+.b2m{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;color:#fff;font-size:10px;font-weight:800;margin-right:3px;vertical-align:1px;flex:none}
+.b2m.att{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #c9a227;margin-left:2px;margin-right:6px}
 .b2{display:inline-block;border:1px solid #c9a227;color:#8a7020;background:#fffaf0;font-size:10px;font-weight:800;padding:0 5px;border-radius:8px;margin-left:5px;vertical-align:1px;font-style:normal}
 .hl{background:#fff3c4;color:#6b5300;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
 .legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#555;margin:0 0 8px}
@@ -303,7 +305,7 @@ function rendre(){
       return '<button class="' + (V.st === st ? 'on' : '') + '" style="--c:' + D.couleursStatut[st] + '" onclick="V.st=(V.st===&quot;' + esc(st) + '&quot;?&quot;&quot;:&quot;' + esc(st) + '&quot;);rendre()"><span class="pt" style="background:' + D.couleursStatut[st] + '"></span>' + esc(st) + ' <b>' + n + '</b></button>'; }).join('') +
       (V.st ? '<button onclick="V.st=&quot;&quot;;rendre()">✕ Tous les statuts</button>' : '') + '</div>';
     var aide = [];
-    if (LW.some(function(l){ return (l.autres || []).length; })) aide.push('<span><span class="b2" style="margin:0 2px 0 0">2e</span> = <b>2e moniteur</b> de l’élève (touche le nom pour voir son moniteur attitré)</span>');
+    if (LW.some(function(l){ return (l.autres || []).length; })) aide.push('<span><span class="b2m" style="background:#999">B</span> = l’élève a aussi ce moniteur (B = Benjamin, V = Valérie…) · <span class="b2m att" style="background:#999">E</span> entourée d’or = son <b>moniteur attitré</b> (tu es son 2e moniteur)</span>');
     if (LW.some(function(l){ return l.ba; })) aide.push('<span><b style="color:#cc0000">Nom en rouge</b> = boîte auto</span>');
     if (LW.some(nouveau)) aide.push('<span><b style="color:#ff6d00">Nom sur fond orange</b> = dispos nouvelles</span>');
     if (aide.length) h += '<div class="aide">' + aide.join('') + '</div>';
@@ -316,7 +318,7 @@ function rendre(){
       h += '<div class="titre-sec"><span class="pt" style="background:' + (D.couleurs[m] || '#999') + '"></span>' + esc(m) + ' – ' + L.length + ' élève' + (L.length > 1 ? 's' : '') + '</div><div class="sem"><table><tr><th class="n"></th>' +
         JV.map(function(k){ return '<th>' + JC[k] + '<br>' + (DAT[k] || '').slice(0, 2) + '</th>'; }).join('') + '</tr>';
       L.forEach(function(l){
-        h += '<tr class="' + (nouveau(l) ? 'nouv' : '') + '" onclick="V.open=(V.open===&quot;' + esc(l.nom) + '&quot;?&quot;&quot;:&quot;' + esc(l.nom) + '&quot;);rendre()"><td class="sn' + (l.ba ? ' ba' : '') + (sec(l, m) ? ' secn' : '') + '" style="box-shadow:inset 5px 0 0 ' + ((D.couleursStatut || {})[l.statut] || '#9e9e9e') + '"><span class="pt" style="background:' + ((D.couleursStatut || {})[l.statut] || '#9e9e9e') + '"></span>' + (sec(l, m) ? '<span class="b2" style="margin:0 4px 0 0">2e</span>' : '') + esc(l.nom) + '</td>' +
+        h += '<tr class="' + (nouveau(l) ? 'nouv' : '') + '" onclick="V.open=(V.open===&quot;' + esc(l.nom) + '&quot;?&quot;&quot;:&quot;' + esc(l.nom) + '&quot;);rendre()"><td class="sn' + (l.ba ? ' ba' : '') + (sec(l, m) ? ' secn' : '') + '" style="box-shadow:inset 5px 0 0 ' + ((D.couleursStatut || {})[l.statut] || '#9e9e9e') + '"><span class="pt" style="background:' + ((D.couleursStatut || {})[l.statut] || '#9e9e9e') + '"></span>' + (sec(l, m) ? '<span class="b2m att" title="Moniteur attitré : ' + esc(l.moniteur) + '" style="background:' + (D.couleurs[l.moniteur] || '#999') + '">' + esc(l.moniteur.charAt(0)) + '</span>' : (l.autres || []).filter(function(x){ return x !== m; }).map(function(x){ return '<span class="b2m" title="2e moniteur : ' + esc(x) + '" style="background:' + (D.couleurs[x] || '#999') + '">' + esc(x.charAt(0)) + '</span>'; }).join('')) + esc(l.nom) + '</td>' +
           JV.map(function(k){
             var v = l.jours[k];
             if (FER.some(function(x){ return x.i === k; })) return '<td class="sf">férié</td>';
