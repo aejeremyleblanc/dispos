@@ -74,6 +74,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
 .chip{flex:none;padding:9px 12px;font-size:13px}
 .chips.wrap{flex-wrap:wrap;overflow:visible}
+.leg{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px 10px}
+.leg button{display:flex;align-items:center;gap:2px;border:1px solid #e3e0d6;background:#fff;border-radius:16px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit;color:#333}
+.leg button b{margin-left:3px;color:#777}.leg button.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset;font-weight:700}
+.st-p{display:inline-block;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;margin-right:3px}
+.at-t{font-weight:700;margin:4px 4px 10px;color:#b34700}
+.at{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;border-left:5px solid #ff6d00;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.at-n{font-size:16px}.at .tag{font-size:11px;padding:1px 6px;border-radius:6px;font-weight:700}.at-i{font-size:13px;color:#666;margin-top:3px}
+.at-m{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.at-m button{flex:1 1 30%;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #ddd;background:#faf9f6;border-radius:10px;padding:10px 6px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.at-m button:active{background:#111;color:#c9a227}
 .chips.filt{align-items:center;margin-top:-4px}.chips.filt .fl{font-size:13px;color:#777}
 .chip .n{display:inline-block;min-width:20px;margin-left:4px;padding:1px 6px;border-radius:10px;background:#eee;color:#333;font-size:12px}
 .chip.on .n{background:#c9a227;color:#111}
@@ -254,7 +264,7 @@ function rendre(){
   D.semaines.forEach(function(s, i){ if (passe(i, 5)) return; h += '<button class="chip' + (V.s === i ? ' on' : '') + '" onclick="V.s=' + i + ';rendre()">' + esc(s.replace('Semaine du ', '')) + (D.lignes.some(function(l){ return l.s === i && nouveau(l); }) ? '<span class="pt-nv"></span>' : '') + '</button>'; });
   h += '</div>';
   if (D.admin) {
-    var AT = {}; D.lignes.forEach(function(l){ if (l.moniteur === 'À attribuer') AT[l.nom] = 1; }); AT = Object.keys(AT).length;
+    var AT = aAttribuer().length;
     var puce = function(m, c){ return '<button class="chip' + (V.f === m ? ' on' : '') + '" onclick="V.f=&quot;' + m + '&quot;;rendre()">' +
         (c ? '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + c + ';margin-right:5px"></span>' : '') + esc(m) + (m === 'À attribuer' && AT ? '<span class="n" style="background:#ff6d00;color:#fff">' + AT + '</span>' : '') + '</button>'; };
     h += '<div class="chips wrap">' + ['Tous'].concat(D.moniteurs.filter(function(m){ return m !== 'À attribuer'; })).map(function(m){ return puce(m, D.couleurs[m]); }).join('') + '</div>';
@@ -280,9 +290,16 @@ function rendre(){
 
   V.vue = 'semaine'; // vue Planning retirée : seule la vue Semaine reste
   if (D.admin) h += '<div class="top" style="margin:0 4px 8px"><span class="ctrl-i" style="margin:0">' + '👆 Touche un élève pour l’attribuer ou le modifier' + '</span><span><button class="lien" style="font-weight:700" onclick="chercher()">🔍 Élève</button> <button class="lien" style="font-weight:700" onclick="editer()">＋ Saisir</button></span></div>';
+  if (V.f === 'À attribuer' && D.admin) { document.getElementById('app').innerHTML = h + panneauAT(); return; }
   if (ferJ && (V.vue === 'planning' || V.vue === 'details')) { document.getElementById('app').innerHTML = h + '<div class="vide">Jour férié (' + esc(ferJ.nom) + ') : pas de leçon.</div>'; return; }
   if (V.vue === 'semaine') {
-    var LW = D.lignes.filter(function(l){ return l.s === V.s && okF(l); });
+    var LW0 = D.lignes.filter(function(l){ return l.s === V.s && okF(l); });
+    var LW = LW0.filter(function(l){ return !V.st || l.statut === V.st; });
+    // code couleur des statuts (touche un statut pour ne voir que ces élèves)
+    h += '<div class="leg">' + (D.statuts || []).filter(function(st){ return LW0.some(function(l){ return l.statut === st; }); }).map(function(st){
+      var n = LW0.filter(function(l){ return l.statut === st; }).length;
+      return '<button class="' + (V.st === st ? 'on' : '') + '" style="--c:' + D.couleursStatut[st] + '" onclick="V.st=(V.st===&quot;' + esc(st) + '&quot;?&quot;&quot;:&quot;' + esc(st) + '&quot;);rendre()"><span class="pt" style="background:' + D.couleursStatut[st] + '"></span>' + esc(st) + ' <b>' + n + '</b></button>'; }).join('') +
+      (V.st ? '<button onclick="V.st=&quot;&quot;;rendre()">✕ Tous les statuts</button>' : '') + '</div>';
     var JV = []; for (var k = 0; k < 6; k++) if (!passe(V.s, k)) JV.push(k);
     if (!LW.length) h += '<div class="vide">Aucun élève avec des dispos cette semaine.</div>';
     var mons = D.moniteurs.filter(function(m){ return (V.f === 'Tous' || V.f === 'Boîte auto' || V.f === m) && LW.some(function(l){ return l.moniteur === m || (V.f === m && sec(l, m)); }); })
@@ -292,7 +309,7 @@ function rendre(){
       h += '<div class="titre-sec"><span class="pt" style="background:' + (D.couleurs[m] || '#999') + '"></span>' + esc(m) + ' – ' + L.length + ' élève' + (L.length > 1 ? 's' : '') + '</div><div class="sem"><table><tr><th class="n"></th>' +
         JV.map(function(k){ return '<th>' + JC[k] + '<br>' + (DAT[k] || '').slice(0, 2) + '</th>'; }).join('') + '</tr>';
       L.forEach(function(l){
-        h += '<tr class="' + (nouveau(l) ? 'nouv' : '') + '" onclick="V.open=(V.open===&quot;' + esc(l.nom) + '&quot;?&quot;&quot;:&quot;' + esc(l.nom) + '&quot;);rendre()"><td class="sn' + (l.ba ? ' ba' : '') + (sec(l, m) ? ' secn' : '') + '"><span class="pt" style="background:' + ((D.couleursStatut || {})[l.statut] || '#9e9e9e') + '"></span>' + (sec(l, m) ? '↔ ' : '') + esc(l.nom) + '</td>' +
+        h += '<tr class="' + (nouveau(l) ? 'nouv' : '') + '" onclick="V.open=(V.open===&quot;' + esc(l.nom) + '&quot;?&quot;&quot;:&quot;' + esc(l.nom) + '&quot;);rendre()"><td class="sn' + (l.ba ? ' ba' : '') + (sec(l, m) ? ' secn' : '') + '" style="box-shadow:inset 5px 0 0 ' + ((D.couleursStatut || {})[l.statut] || '#9e9e9e') + '"><span class="pt" style="background:' + ((D.couleursStatut || {})[l.statut] || '#9e9e9e') + '"></span>' + (sec(l, m) ? '↔ ' : '') + esc(l.nom) + '</td>' +
           JV.map(function(k){
             var v = l.jours[k];
             if (FER.some(function(x){ return x.i === k; })) return '<td class="sf">férié</td>';
@@ -537,6 +554,35 @@ function changerSt(sel, nom){
   sel.disabled = true;
   google.script.run.withSuccessHandler(charger).withFailureHandler(function(e){ alert(e.message); sel.disabled = false; })
     .changerStatut(CODE, nom, sel.value);
+}
+// ---- « À attribuer » : tous les élèves sans moniteur, toutes semaines confondues ----
+function aAttribuer(){
+  var M = {};
+  D.lignes.concat(D.sansDispo || []).forEach(function(l){
+    if (l.moniteur !== 'À attribuer') return;
+    var e = M[l.nom] || (M[l.nom] = { l: l, sem: {}, nv: false });
+    if (l.jours && l.jours.some(Boolean)) e.sem[l.s] = 1;
+    if (nouveau(l)) e.nv = true;
+  });
+  return Object.keys(M).map(function(n){ return M[n]; }).sort(function(a, b){ return (b.nv - a.nv) || a.l.nom.localeCompare(b.l.nom); });
+}
+function panneauAT(){
+  var L = aAttribuer(), mons = D.moniteurs.filter(function(m){ return m !== 'À attribuer'; });
+  if (!L.length) return '<div class="vide">✅ Aucun élève à attribuer.</div>';
+  return '<div class="at-t">' + L.length + ' élève' + (L.length > 1 ? 's' : '') + ' à attribuer – touche le moniteur :</div>' + L.map(function(e){
+    var l = e.l, sem = Object.keys(e.sem).map(function(i){ return (D.semaines[+i] || '').replace('Semaine du ', '').split(' au ')[0]; });
+    return '<div class="at">' +
+      '<div class="at-n">' + (e.nv ? '<span class="nv-b">NOUVEAU</span> ' : '') + '<b>' + esc(l.nom) + '</b>' + (l.ba ? ' <span class="tag" style="background:#cc0000;color:#fff">Boîte auto</span>' : '') + '</div>' +
+      '<div class="at-i"><span class="st-p" style="background:' + ((D.couleursStatut || {})[l.statut] || '#9e9e9e') + '">' + esc(l.statut || 'À évaluer') + '</span> ' + esc([l.commune, l.etab].filter(Boolean).join(' · ')) + '</div>' +
+      '<div class="at-i">' + (sem.length ? '📅 Dispos semaine' + (sem.length > 1 ? 's' : '') + ' du ' + sem.join(', ') : 'Pas de dispos sur les semaines affichées') +
+        ' · <button class="lien" onclick="fiche(&quot;' + esc(l.nom) + '&quot;)">Voir ses dispos</button></div>' +
+      '<div class="at-m">' + mons.map(function(m){
+        return '<button onclick="attribuer(this,&quot;' + esc(l.nom) + '&quot;,&quot;' + esc(m) + '&quot;)"><span class="pt" style="background:' + (D.couleurs[m] || '#999') + '"></span>' + esc(m) + '</button>'; }).join('') + '</div></div>';
+  }).join('');
+}
+function attribuer(b, nom, m){
+  b.parentNode.querySelectorAll('button').forEach(function(x){ x.disabled = true; }); b.textContent = '⏳ ' + m;
+  google.script.run.withSuccessHandler(function(){ charger(true); }).withFailureHandler(function(e){ alert(e.message); charger(true); }).changerMoniteur(CODE, nom, m);
 }
 function changer(sel, nom){
   if (!sel.value) return;
