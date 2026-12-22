@@ -105,7 +105,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .st-p{display:inline-block;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;margin-right:3px}
 .rel-b{display:block;width:100%;text-align:left;background:#fff3e0;border:2px solid #ff9800;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px;color:#7a4300;cursor:pointer;font-family:inherit}
 .rel-b span{display:block;font-size:12px;color:#a0601a;margin-top:2px}
-.rel-l{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid #eee}.rel-l > div:not(.rel-x){flex:1}.rel-x{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.rel-l small{display:block;color:#777;font-size:12px}
+.rel-w{border-bottom:1px solid #eee;padding-bottom:8px}.rel-l{display:flex;align-items:center;gap:8px;padding:9px 2px 4px}
+.rel-m2{display:flex;flex-wrap:wrap;gap:5px;padding-left:18px}
+.rel-m2 button{border:1px solid #ddd;background:#fff;border-radius:14px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;border-left:4px solid var(--c)}
+.rel-m2 button.on{background:#111;color:#c9a227;border-color:#111;border-left-color:var(--c)}.rel-l > div:not(.rel-x){flex:1}.rel-x{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.rel-l small{display:block;color:#777;font-size:12px}
 .rel-m{margin-top:14px;background:#faf8f2;border-radius:10px;padding:10px;font-size:13px}#rel-t{margin:6px 0 10px;padding:8px;background:#fff;border:1px solid #e6dfc8;border-radius:8px;line-height:1.4}
 .at-t{font-weight:700;margin:4px 4px 10px;color:#b34700}
 .at{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;border-left:5px solid #ff6d00;box-shadow:0 1px 3px rgba(0,0,0,.06)}
@@ -603,23 +606,30 @@ function aRelancer(){
 }
 function jjmm(c){ var p = String(c || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : '?'; }
 function relances(){
-  var L = aRelancer(), o = document.getElementById('ov'); if (!o) { o = document.createElement('div'); o.id = 'ov'; document.body.appendChild(o); }
+  var L = aRelancer(), mons = D.moniteurs.filter(function(m){ return m !== 'À attribuer'; }), o = document.getElementById('ov'); if (!o) { o = document.createElement('div'); o.id = 'ov'; document.body.appendChild(o); }
   var msg = 'Bonjour 👋 Pense à mettre tes disponibilités pour tes prochaines leçons : https://aejeremyleblanc.github.io/dispos/ 🚗 (tu peux aussi prendre ton emploi du temps en photo). Merci !';
   o.innerHTML = '<div class="ov" onclick="if(event.target===this)fermerE()"><div class="mod"><div class="top"><b>📣 À relancer (' + L.length + ')</b><button class="lien" onclick="fermerE()">✕ Fermer</button></div>' +
     '<div class="ctrl-i" style="margin-bottom:8px">Ces élèves n’ont aucune dispo cette semaine ni la suivante (ceux en récurrence ne sont pas dedans).</div>' +
-    L.map(function(l){ return '<div class="rel-l"><span class="pt" style="background:' + (D.couleurs[l.moniteur] || '#ff6d00') + '"></span><div><b>' + esc(l.nom) + '</b><small>' +
+    L.map(function(l){ return '<div class="rel-w"><div class="rel-l"><span class="pt" style="background:' + (D.couleurs[l.moniteur] || '#ff6d00') + '"></span><div><b>' + esc(l.nom) + '</b><small>' +
       esc([l.moniteur, l.statut, l.derniere ? 'dernières dispos : semaine du ' + jjmm(l.derniere) : ''].filter(Boolean).join(' · ')) + '</small></div>' +
       '<div class="rel-x"><button class="lien" onclick="fiche(&quot;' + esc(l.nom) + '&quot;)">Voir</button>' +
       '<select class="mini sup" style="margin:0" onchange="retirerR(this, &quot;' + esc(l.nom) + '&quot;)"><option value="">🗑 Retirer…</option>' +
-      (D.motifs || []).map(function(m){ return '<option>' + esc(m) + '</option>'; }).join('') + '</select></div></div>'; }).join('') +
+      (D.motifs || []).map(function(m){ return '<option>' + esc(m) + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="rel-m2">' + mons.map(function(m){ return '<button class="' + (l.moniteur === m ? 'on' : '') + '" style="--c:' + (D.couleurs[m] || '#999') + '" onclick="monRel(this,&quot;' + esc(l.nom) + '&quot;,&quot;' + esc(m) + '&quot;)">' + esc(m) + '</button>'; }).join('') + '</div></div>'; }).join('') +
     '<div class="rel-m"><b>Message à envoyer</b> (SMS, WhatsApp…) :<div id="rel-t">' + esc(msg) + '</div>' +
     '<button class="e-ok" onclick="copierRel(this)">📋 Copier le message</button></div></div></div>';
 }
 function retirerR(sel, nom){
   var m = sel.value; sel.value = ''; if (!m) return;
   if (!confirm('Retirer ' + nom + ' de l’appli (' + m + ') ?\nIl ne sera plus affiché. Tu pourras le remettre depuis « 🔍 Élève ».')) return;
-  var ligne = sel.closest('.rel-l'); if (ligne) ligne.style.opacity = .4;
+  var ligne = sel.closest('.rel-w'); if (ligne) ligne.style.opacity = .4;
   google.script.run.withSuccessHandler(function(){ if (ligne) ligne.remove(); charger(true); }).withFailureHandler(function(e){ alert(e.message); if (ligne) ligne.style.opacity = 1; }).changerStatut(CODE, nom, 'Retiré – ' + m);
+}
+function monRel(b, nom, m){
+  var box = b.parentNode; if (b.classList.contains('on')) return;
+  box.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); x.disabled = true; }); b.classList.add('on'); b.textContent = '⏳ ' + m;
+  google.script.run.withSuccessHandler(function(){ b.textContent = '✓ ' + m; box.querySelectorAll('button').forEach(function(x){ x.disabled = false; }); charger(true); })
+    .withFailureHandler(function(e){ alert(e.message); relances(); }).changerMoniteur(CODE, nom, m);
 }
 function copierRel(b){
   var t = document.getElementById('rel-t').textContent;
