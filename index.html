@@ -233,9 +233,9 @@ function rendre(){
   f.onchange = function(){ var x = this.files[0]; this.value = ''; lireEdtF(x); }; document.body.appendChild(f); })();
 function lireEdtF(file){
   if (!file) return;
-  S.edtMsg = '⏳ Lecture de ton emploi du temps… (jusqu’à 1 minute, reste sur la page)'; rendre();
+  S.edtMsg = '⏳ Lecture de ton emploi du temps… (ça peut prendre 1 à 2 minutes, reste sur la page)'; rendre();
   var essai = S.edtEssai = (S.edtEssai || 0) + 1;
-  setTimeout(function(){ if (S.edtEssai === essai && /^⏳/.test(S.edtMsg || '')) { S.edtMsg = '⏳ C’est plus long que prévu… Tu peux attendre encore un peu, ou remplir tes dispos à la main en dessous.'; rendre(); } }, 75000);
+  setTimeout(function(){ if (S.edtEssai === essai && /^⏳/.test(S.edtMsg || '')) { S.edtMsg = '⏳ C’est plus long que prévu… Tu peux attendre encore un peu, ou remplir tes dispos à la main en dessous.'; rendre(); } }, 150000);
   function fin(data, mime){
     google.script.run.withSuccessHandler(appliquerEdt).withFailureHandler(function(e){ S.edtMsg = '⚠️ ' + esc(e.message); rendre(); }).lireEdt({ data: data, mime: mime });
   }
