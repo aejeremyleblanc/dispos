@@ -325,7 +325,7 @@ function rendre(){
 
   V.vue = 'semaine'; // vue Planning retirée : seule la vue Semaine reste
   var REL = aRelancer();
-  if (REL.length && D.admin) h += '<button class="rel-b" onclick="relances()">📣 <b>' + REL.length + ' élève' + (REL.length > 1 ? 's' : '') + ' à relancer</b><span>Pas de dispos cette semaine ni la suivante · voir la liste ›</span></button>';
+  if (REL.length && D.admin) h += '<button class="rel-b" onclick="relances()">📣 <b>' + REL.length + ' élève' + (REL.length > 1 ? 's' : '') + ' à relancer</b><span>Aucune dispo sur les ' + D.semaines.length + ' semaines affichées · voir la liste ›</span></button>';
   if (D.admin) h += '<div class="top" style="margin:0 4px 8px"><span class="ctrl-i" style="margin:0">' + '👆 Touche un élève pour l’attribuer ou le modifier' + '</span><span><button class="lien" style="font-weight:700" onclick="chercher()">🔍 Élève</button> <button class="lien" style="font-weight:700" onclick="editer()">＋ Saisir</button></span></div>';
   if (V.f === 'À attribuer' && D.admin) { document.getElementById('app').innerHTML = h + panneauAT(); return; }
   if (ferJ && (V.vue === 'planning' || V.vue === 'details')) { document.getElementById('app').innerHTML = h + '<div class="vide">Jour férié (' + esc(ferJ.nom) + ') : pas de leçon.</div>'; return; }
@@ -597,11 +597,11 @@ function changerSt(sel, nom){
   google.script.run.withSuccessHandler(charger).withFailureHandler(function(e){ alert(e.message); sel.disabled = false; })
     .changerStatut(CODE, nom, sel.value);
 }
-// ---- Élèves à relancer : aucune dispo (saisie ou récurrente) cette semaine ni la suivante ----
+// ---- Élèves à relancer : aucune dispo (saisie ou récurrente) sur aucune des semaines affichées ----
 function aRelancer(){
-  var avec = {}; D.lignes.forEach(function(l){ if (l.s <= 1 && l.jours.some(Boolean)) avec[l.nom] = 1; });
+  var avec = {}; D.lignes.forEach(function(l){ if (l.jours.some(Boolean)) avec[l.nom] = 1; });
   var M = {};
-  (D.sansDispo || []).forEach(function(l){ if (l.s <= 1 && !avec[l.nom] && okF(l)) M[l.nom] = l; });
+  (D.sansDispo || []).forEach(function(l){ if (!avec[l.nom] && okF(l)) M[l.nom] = l; });
   return Object.keys(M).map(function(n){ return M[n]; }).sort(function(a, b){ return String(a.derniere || '').localeCompare(String(b.derniere || '')) || a.nom.localeCompare(b.nom); });
 }
 function jjmm(c){ var p = String(c || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : '?'; }
@@ -609,7 +609,7 @@ function relances(){
   var L = aRelancer(), mons = D.moniteurs.filter(function(m){ return m !== 'À attribuer'; }), o = document.getElementById('ov'); if (!o) { o = document.createElement('div'); o.id = 'ov'; document.body.appendChild(o); }
   var msg = 'Bonjour 👋 Pense à mettre tes disponibilités pour tes prochaines leçons : https://aejeremyleblanc.github.io/dispos/ 🚗 (tu peux aussi prendre ton emploi du temps en photo). Merci !';
   o.innerHTML = '<div class="ov" onclick="if(event.target===this)fermerE()"><div class="mod"><div class="top"><b>📣 À relancer (' + L.length + ')</b><button class="lien" onclick="fermerE()">✕ Fermer</button></div>' +
-    '<div class="ctrl-i" style="margin-bottom:8px">Ces élèves n’ont aucune dispo cette semaine ni la suivante (ceux en récurrence ne sont pas dedans).</div>' +
+    '<div class="ctrl-i" style="margin-bottom:8px">Ces élèves n’ont aucune dispo sur les semaines affichées (ceux en récurrence ou qui ont rempli une semaine plus loin ne sont pas dedans).</div>' +
     L.map(function(l){ return '<div class="rel-w"><div class="rel-l"><span class="pt" style="background:' + (D.couleurs[l.moniteur] || '#ff6d00') + '"></span><div><b>' + esc(l.nom) + '</b><small>' +
       esc([l.moniteur, l.statut, l.derniere ? 'dernières dispos : semaine du ' + jjmm(l.derniere) : ''].filter(Boolean).join(' · ')) + '</small></div>' +
       '<div class="rel-x"><button class="lien" onclick="fiche(&quot;' + esc(l.nom) + '&quot;)">Voir</button>' +
