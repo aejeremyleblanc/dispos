@@ -153,7 +153,7 @@ select.mini{width:auto;padding:6px;font-size:13px;margin-top:8px}
 .sem td.sdet{text-align:left;font-size:12px;background:#faf8f2;padding:6px 8px;cursor:default}
 .sec-b{display:inline-block;background:#ede4f7;color:#5e3f8c;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px}
 .tl-row.secr{background:repeating-linear-gradient(135deg,#faf7fd,#faf7fd 6px,#f1eaf9 6px,#f1eaf9 12px)}
-.sem td.sn.secn{color:#444}
+
 .b2m{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;color:#fff;font-size:10px;font-weight:800;margin-right:3px;vertical-align:1px;flex:none}
 .b2m.att{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #c9a227;margin-left:2px;margin-right:6px}
 .b2{display:inline-block;border:1px solid #c9a227;color:#8a7020;background:#fffaf0;font-size:10px;font-weight:800;padding:0 5px;border-radius:8px;margin-left:5px;vertical-align:1px;font-style:normal}
@@ -305,7 +305,7 @@ function rendre(){
       return '<button class="' + (V.st === st ? 'on' : '') + '" style="--c:' + D.couleursStatut[st] + '" onclick="V.st=(V.st===&quot;' + esc(st) + '&quot;?&quot;&quot;:&quot;' + esc(st) + '&quot;);rendre()"><span class="pt" style="background:' + D.couleursStatut[st] + '"></span>' + esc(st) + ' <b>' + n + '</b></button>'; }).join('') +
       (V.st ? '<button onclick="V.st=&quot;&quot;;rendre()">✕ Tous les statuts</button>' : '') + '</div>';
     var aide = [];
-    if (LW.some(function(l){ return (l.autres || []).length && (V.f === 'Tous' || sec(l, V.f)); })) aide.push('<span><span class="b2m" style="background:#5b9bd5">E</span> devant un nom = tu es son 2e moniteur ; la lettre est celle de son moniteur attitré (E = Elodie, V = Valérie…)</span>');
+    if (LW.some(function(l){ return (l.autres || []).length && (V.f === 'Tous' || sec(l, V.f)); })) aide.push('<span><span class="b2m" style="background:#5b9bd5">E</span> devant un nom (en bas de la liste) = tu es son 2e moniteur ; la lettre est celle de son moniteur attitré (E = Elodie, V = Valérie…)</span>');
     if (LW.some(function(l){ return l.ba; })) aide.push('<span><b style="color:#cc0000">Nom en rouge</b> = boîte auto</span>');
     if (LW.some(nouveau)) aide.push('<span><b style="color:#ff6d00">Nom sur fond orange</b> = dispos nouvelles</span>');
     if (aide.length) h += '<div class="aide">' + aide.join('') + '</div>';
@@ -314,7 +314,7 @@ function rendre(){
     var mons = D.moniteurs.filter(function(m){ return (V.f === 'Tous' || V.f === 'Boîte auto' || V.f === m) && LW.some(function(l){ return l.moniteur === m || sec(l, m); }); })
       .sort(function(a, b){ return (b === 'À attribuer') - (a === 'À attribuer'); }); // « À attribuer » en premier
     mons.forEach(function(m){
-      var L = LW.filter(function(l){ return l.moniteur === m || sec(l, m); }).sort(function(a, b){ return a.nom.localeCompare(b.nom); });
+      var L = LW.filter(function(l){ return l.moniteur === m || sec(l, m); }).sort(function(a, b){ return (sec(a, m) - sec(b, m)) || a.nom.localeCompare(b.nom); }); // élèves des autres moniteurs en bas
       h += '<div class="titre-sec"><span class="pt" style="background:' + (D.couleurs[m] || '#999') + '"></span>' + esc(m) + ' – ' + L.length + ' élève' + (L.length > 1 ? 's' : '') + '</div><div class="sem"><table><tr><th class="n"></th>' +
         JV.map(function(k){ return '<th>' + JC[k] + '<br>' + (DAT[k] || '').slice(0, 2) + '</th>'; }).join('') + '</tr>';
       L.forEach(function(l){
