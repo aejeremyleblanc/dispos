@@ -56,7 +56,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .pop-ic{font-size:40px}.pop-c h3{margin:4px 0 10px;font-size:20px}
 .pop-c p{margin:0 0 10px;font-size:15px;line-height:1.45}.pop-s{color:#6b5300;font-size:14px!important}
 .pop-b{display:block;background:#111;color:#c9a227;text-decoration:none;font-weight:800;border-radius:12px;padding:13px;margin:12px 0;font-size:15px}
-.pop-a{background:#f6f4ee;border-radius:10px;padding:10px;font-size:13px;line-height:1.4;text-align:left}.pop-a a{color:#8a7020}
+.pop-a{background:#f6f4ee;border-radius:10px;padding:10px;font-size:13px;line-height:1.4;text-align:left}.pop-a a{color:#8a7020}.pop-t{display:block;text-align:center;margin-top:8px;font-size:17px;font-weight:800;text-decoration:none;background:#fff;border:1px solid #e6dfc8;border-radius:10px;padding:9px}
 .pop-ok{margin-top:12px;width:100%;background:#c9a227;color:#111;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}
 .rj2{margin-top:10px;border:2px dashed #d6c27a;border-radius:14px;background:#fffdf6;overflow:hidden;transition:all .2s}
 .rj2.on{border:2px solid #c9a227;background:linear-gradient(135deg,#fff8e1,#fffdf6)}
@@ -315,10 +315,10 @@ function popupCR(){
   var p = document.createElement('div'); p.className = 'pop';
   p.innerHTML = '<div class="pop-c"><div class="pop-ic">📱</div><h3>Et maintenant ?</h3>' +
     '<p>Tes leçons à venir (évaluation, conduite, RVP…) apparaîtront dans l’appli <b>Codes Rousseau Élève</b>, onglet <b>Planning</b>.</p>' +
-    '<p class="pop-s">Les plannings sont faits environ 15 jours à l’avance : pense à y jeter un œil régulièrement 👀</p>' +
+    '<p class="pop-s">📞 Un moniteur va te recontacter prochainement pour fixer tes leçons. Pense aussi à regarder l’appli régulièrement 👀</p>' +
     '<a class="pop-b" href="' + lien + '" target="_blank" rel="noopener">Ouvrir / télécharger Codes Rousseau Élève</a>' +
-    '<div class="pop-a">😕 <b>Problème de connexion ?</b> Contacte ton moniteur ou directement l’auto-école' +
-    ' (<a href="mailto:ae.jeremyleblanc@gmail.com">ae.jeremyleblanc@gmail.com</a>).</div>' +
+    '<div class="pop-a">😕 <b>Problème de connexion ?</b> Contacte ton moniteur ou directement l’auto-école :' +
+    '<a class="pop-t" href="tel:0610141704">📞 06 10 14 17 04</a></div>' +
     '<button class="pop-ok">J’ai compris 👍</button></div>';
   p.onclick = function(e){ if (e.target === p || e.target.className === 'pop-ok') p.remove(); };
   document.body.appendChild(p);
