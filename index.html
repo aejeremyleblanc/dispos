@@ -50,6 +50,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .seg-rj button{font-size:13px;padding:9px 6px}
 .seg-rj button.on{background:#c9a227;color:#111;border-color:#c9a227}
 .rj-i{font-size:13px;color:#6b5300;margin-top:6px}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;animation:popf .2s}
+@keyframes popf{from{opacity:0}to{opacity:1}}
+.pop-c{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:20px 18px 16px;text-align:center;border-top:6px solid #c9a227;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.pop-ic{font-size:40px}.pop-c h3{margin:4px 0 10px;font-size:20px}
+.pop-c p{margin:0 0 10px;font-size:15px;line-height:1.45}.pop-s{color:#6b5300;font-size:14px!important}
+.pop-b{display:block;background:#111;color:#c9a227;text-decoration:none;font-weight:800;border-radius:12px;padding:13px;margin:12px 0;font-size:15px}
+.pop-a{background:#f6f4ee;border-radius:10px;padding:10px;font-size:13px;line-height:1.4;text-align:left}.pop-a a{color:#8a7020}
+.pop-ok{margin-top:12px;width:100%;background:#c9a227;color:#111;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}
 .rj2{margin-top:10px;border:2px dashed #d6c27a;border-radius:14px;background:#fffdf6;overflow:hidden;transition:all .2s}
 .rj2.on{border:2px solid #c9a227;background:linear-gradient(135deg,#fff8e1,#fffdf6)}
 .rj2-h{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -295,9 +303,25 @@ function envoyer(){
       '<p>' + esc(sem) + '</p>' + (r.moniteur ? '<p>Ton moniteur : <b>' + esc(r.moniteur) + '</b></p>' : '') +
       (d.recurJ.some(Boolean) ? '<p class="muted">↻ Repris automatiquement : ' + C.jours.map(function(x, i){ return d.recurJ[i] ? x + (d.recurJ[i] > 1 ? ' (1 sem. sur ' + d.recurJ[i] + ')' : '') : ''; }).filter(Boolean).join(', ') + '</p>' : '') +
       '<button class="ajout" onclick="location.reload()">Remplir une autre semaine</button></div>';
+    popupCR();
   }).withFailureHandler(function(e){
     b.disabled = false; b.textContent = 'Envoyer mes disponibilités'; erreur(e.message || 'Erreur, réessaie.');
   }).enregistrer(d);
+}
+// Fenêtre après l'envoi : où voir ses leçons (Codes Rousseau Élève)
+function popupCR(){
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var lien = ios ? 'https://apps.apple.com/fr/app/id6476563281' : 'https://play.google.com/store/search?q=codes%20rousseau%20eleve&c=apps';
+  var p = document.createElement('div'); p.className = 'pop';
+  p.innerHTML = '<div class="pop-c"><div class="pop-ic">📱</div><h3>Et maintenant ?</h3>' +
+    '<p>Tes leçons à venir (évaluation, conduite, RVP…) apparaîtront dans l’appli <b>Codes Rousseau Élève</b>, onglet <b>Planning</b>.</p>' +
+    '<p class="pop-s">Les plannings sont faits environ 15 jours à l’avance : pense à y jeter un œil régulièrement 👀</p>' +
+    '<a class="pop-b" href="' + lien + '" target="_blank" rel="noopener">Ouvrir / télécharger Codes Rousseau Élève</a>' +
+    '<div class="pop-a">😕 <b>Problème de connexion ?</b> Contacte ton moniteur ou directement l’auto-école' +
+    ' (<a href="mailto:ae.jeremyleblanc@gmail.com">ae.jeremyleblanc@gmail.com</a>).</div>' +
+    '<button class="pop-ok">J’ai compris 👍</button></div>';
+  p.onclick = function(e){ if (e.target === p || e.target.className === 'pop-ok') p.remove(); };
+  document.body.appendChild(p);
 }
 rendre();
 if ('serviceWorker' in navigator && location.hostname.indexOf('github.io') >= 0) { try { navigator.serviceWorker.register('sw.js').catch(function(){}); } catch (e) {} }

@@ -50,6 +50,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .seg-rj button{font-size:13px;padding:9px 6px}
 .seg-rj button.on{background:#c9a227;color:#111;border-color:#c9a227}
 .rj-i{font-size:13px;color:#6b5300;margin-top:6px}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;animation:popf .2s}
+@keyframes popf{from{opacity:0}to{opacity:1}}
+.pop-c{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:20px 18px 16px;text-align:center;border-top:6px solid #c9a227;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.pop-ic{font-size:40px}.pop-c h3{margin:4px 0 10px;font-size:20px}
+.pop-c p{margin:0 0 10px;font-size:15px;line-height:1.45}.pop-s{color:#6b5300;font-size:14px!important}
+.pop-b{display:block;background:#111;color:#c9a227;text-decoration:none;font-weight:800;border-radius:12px;padding:13px;margin:12px 0;font-size:15px}
+.pop-a{background:#f6f4ee;border-radius:10px;padding:10px;font-size:13px;line-height:1.4;text-align:left}.pop-a a{color:#8a7020}
+.pop-ok{margin-top:12px;width:100%;background:#c9a227;color:#111;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}
 .rj2{margin-top:10px;border:2px dashed #d6c27a;border-radius:14px;background:#fffdf6;overflow:hidden;transition:all .2s}
 .rj2.on{border:2px solid #c9a227;background:linear-gradient(135deg,#fff8e1,#fffdf6)}
 .rj2-h{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -97,7 +105,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .st-p{display:inline-block;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;margin-right:3px}
 .rel-b{display:block;width:100%;text-align:left;background:#fff3e0;border:2px solid #ff9800;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px;color:#7a4300;cursor:pointer;font-family:inherit}
 .rel-b span{display:block;font-size:12px;color:#a0601a;margin-top:2px}
-.rel-l{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid #eee}.rel-l div{flex:1}.rel-l small{display:block;color:#777;font-size:12px}
+.rel-l{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid #eee}.rel-l > div:not(.rel-x){flex:1}.rel-x{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.rel-l small{display:block;color:#777;font-size:12px}
 .rel-m{margin-top:14px;background:#faf8f2;border-radius:10px;padding:10px;font-size:13px}#rel-t{margin:6px 0 10px;padding:8px;background:#fff;border:1px solid #e6dfc8;border-radius:8px;line-height:1.4}
 .at-t{font-weight:700;margin:4px 4px 10px;color:#b34700}
 .at{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;border-left:5px solid #ff6d00;box-shadow:0 1px 3px rgba(0,0,0,.06)}
@@ -601,9 +609,17 @@ function relances(){
     '<div class="ctrl-i" style="margin-bottom:8px">Ces élèves n’ont aucune dispo cette semaine ni la suivante (ceux en récurrence ne sont pas dedans).</div>' +
     L.map(function(l){ return '<div class="rel-l"><span class="pt" style="background:' + (D.couleurs[l.moniteur] || '#ff6d00') + '"></span><div><b>' + esc(l.nom) + '</b><small>' +
       esc([l.moniteur, l.statut, l.derniere ? 'dernières dispos : semaine du ' + jjmm(l.derniere) : ''].filter(Boolean).join(' · ')) + '</small></div>' +
-      '<button class="lien" onclick="fiche(&quot;' + esc(l.nom) + '&quot;)">Voir</button></div>'; }).join('') +
+      '<div class="rel-x"><button class="lien" onclick="fiche(&quot;' + esc(l.nom) + '&quot;)">Voir</button>' +
+      '<select class="mini sup" style="margin:0" onchange="retirerR(this, &quot;' + esc(l.nom) + '&quot;)"><option value="">🗑 Retirer…</option>' +
+      (D.motifs || []).map(function(m){ return '<option>' + esc(m) + '</option>'; }).join('') + '</select></div></div>'; }).join('') +
     '<div class="rel-m"><b>Message à envoyer</b> (SMS, WhatsApp…) :<div id="rel-t">' + esc(msg) + '</div>' +
     '<button class="e-ok" onclick="copierRel(this)">📋 Copier le message</button></div></div></div>';
+}
+function retirerR(sel, nom){
+  var m = sel.value; sel.value = ''; if (!m) return;
+  if (!confirm('Retirer ' + nom + ' de l’appli (' + m + ') ?\nIl ne sera plus affiché. Tu pourras le remettre depuis « 🔍 Élève ».')) return;
+  var ligne = sel.closest('.rel-l'); if (ligne) ligne.style.opacity = .4;
+  google.script.run.withSuccessHandler(function(){ if (ligne) ligne.remove(); charger(true); }).withFailureHandler(function(e){ alert(e.message); if (ligne) ligne.style.opacity = 1; }).changerStatut(CODE, nom, 'Retiré – ' + m);
 }
 function copierRel(b){
   var t = document.getElementById('rel-t').textContent;
