@@ -604,7 +604,7 @@ function aRelancer(){
 function jjmm(c){ var p = String(c || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : '?'; }
 function relances(){
   var L = aRelancer(), o = document.getElementById('ov'); if (!o) { o = document.createElement('div'); o.id = 'ov'; document.body.appendChild(o); }
-  var msg = 'Bonjour 👋 c’est l’Auto-école Jérémy Leblanc ! Pense à mettre tes disponibilités pour tes prochaines leçons : https://aejeremyleblanc.github.io/dispos/ 🚗 (tu peux aussi prendre ton emploi du temps en photo). Merci !';
+  var msg = 'Bonjour 👋 Pense à mettre tes disponibilités pour tes prochaines leçons : https://aejeremyleblanc.github.io/dispos/ 🚗 (tu peux aussi prendre ton emploi du temps en photo). Merci !';
   o.innerHTML = '<div class="ov" onclick="if(event.target===this)fermerE()"><div class="mod"><div class="top"><b>📣 À relancer (' + L.length + ')</b><button class="lien" onclick="fermerE()">✕ Fermer</button></div>' +
     '<div class="ctrl-i" style="margin-bottom:8px">Ces élèves n’ont aucune dispo cette semaine ni la suivante (ceux en récurrence ne sont pas dedans).</div>' +
     L.map(function(l){ return '<div class="rel-l"><span class="pt" style="background:' + (D.couleurs[l.moniteur] || '#ff6d00') + '"></span><div><b>' + esc(l.nom) + '</b><small>' +
