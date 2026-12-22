@@ -50,6 +50,22 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .seg-rj button{font-size:13px;padding:9px 6px}
 .seg-rj button.on{background:#c9a227;color:#111;border-color:#c9a227}
 .rj-i{font-size:13px;color:#6b5300;margin-top:6px}
+.rj2{margin-top:10px;border:2px dashed #d6c27a;border-radius:14px;background:#fffdf6;overflow:hidden;transition:all .2s}
+.rj2.on{border:2px solid #c9a227;background:linear-gradient(135deg,#fff8e1,#fffdf6)}
+.rj2-h{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rj2-ic{font-size:22px;flex:none;transition:transform .4s}.rj2.on .rj2-ic{transform:rotate(180deg)}
+.rj2-t{flex:1;line-height:1.25}.rj2-t b{display:block;font-size:15px;color:#1a1a1a}.rj2-t small{font-size:12px;color:#8a7020}
+.sw{flex:none;width:46px;height:26px;border-radius:13px;background:#d9d5c7;position:relative;transition:background .2s}
+.sw span{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.sw.on{background:#c9a227}.sw.on span{left:23px}
+.rj2-n{display:flex;gap:6px;padding:0 12px 8px}
+.rj2-n button{flex:1;border:1px solid #d6c27a;background:#fff;color:#6b5300;font-size:13px;font-weight:700;padding:8px 2px;border-radius:20px;cursor:pointer;font-family:inherit}
+.rj2-n button.on{background:#111;border-color:#111;color:#c9a227}
+.rj2-cal{display:flex;gap:4px;padding:0 12px 6px}
+.rj2-cal span{flex:1;text-align:center;font-size:10px;color:#aaa;background:#f1efe8;border-radius:8px;padding:4px 0}
+.rj2-cal span i{display:block;font-style:normal;font-size:14px;font-weight:800;color:#ccc}
+.rj2-cal span.ok{background:#111;color:#c9a227}.rj2-cal span.ok i{color:#c9a227}
+.rj2-i{font-size:12px;color:#8a7020;padding:0 12px 10px}
 .rj-n{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .rj-n button{flex:1 1 40%;border:1px solid #d6c27a;background:#fff;color:#6b5300;font-size:13px;font-weight:600;padding:8px 6px;border-radius:20px;cursor:pointer;font-family:inherit}
 .rj-n button.on{background:#111;border-color:#111;color:#c9a227}
@@ -79,6 +95,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .leg button{display:flex;align-items:center;gap:2px;border:1px solid #e3e0d6;background:#fff;border-radius:16px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit;color:#333}
 .leg button b{margin-left:3px;color:#777}.leg button.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset;font-weight:700}
 .st-p{display:inline-block;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;margin-right:3px}
+.rel-b{display:block;width:100%;text-align:left;background:#fff3e0;border:2px solid #ff9800;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px;color:#7a4300;cursor:pointer;font-family:inherit}
+.rel-b span{display:block;font-size:12px;color:#a0601a;margin-top:2px}
+.rel-l{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid #eee}.rel-l div{flex:1}.rel-l small{display:block;color:#777;font-size:12px}
+.rel-m{margin-top:14px;background:#faf8f2;border-radius:10px;padding:10px;font-size:13px}#rel-t{margin:6px 0 10px;padding:8px;background:#fff;border:1px solid #e6dfc8;border-radius:8px;line-height:1.4}
 .at-t{font-weight:700;margin:4px 4px 10px;color:#b34700}
 .at{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;border-left:5px solid #ff6d00;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .at-n{font-size:16px}.at .tag{font-size:11px;padding:1px 6px;border-radius:6px;font-weight:700}.at-i{font-size:13px;color:#666;margin-top:3px}
@@ -293,6 +313,8 @@ function rendre(){
   }).sort(function(a, b){ return a.p[0][0] - b.p[0][0]; });
 
   V.vue = 'semaine'; // vue Planning retirée : seule la vue Semaine reste
+  var REL = aRelancer();
+  if (REL.length && D.admin) h += '<button class="rel-b" onclick="relances()">📣 <b>' + REL.length + ' élève' + (REL.length > 1 ? 's' : '') + ' à relancer</b><span>Pas de dispos cette semaine ni la suivante · voir la liste ›</span></button>';
   if (D.admin) h += '<div class="top" style="margin:0 4px 8px"><span class="ctrl-i" style="margin:0">' + '👆 Touche un élève pour l’attribuer ou le modifier' + '</span><span><button class="lien" style="font-weight:700" onclick="chercher()">🔍 Élève</button> <button class="lien" style="font-weight:700" onclick="editer()">＋ Saisir</button></span></div>';
   if (V.f === 'À attribuer' && D.admin) { document.getElementById('app').innerHTML = h + panneauAT(); return; }
   if (ferJ && (V.vue === 'planning' || V.vue === 'details')) { document.getElementById('app').innerHTML = h + '<div class="vide">Jour férié (' + esc(ferJ.nom) + ') : pas de leçon.</div>'; return; }
@@ -563,6 +585,30 @@ function changerSt(sel, nom){
   sel.disabled = true;
   google.script.run.withSuccessHandler(charger).withFailureHandler(function(e){ alert(e.message); sel.disabled = false; })
     .changerStatut(CODE, nom, sel.value);
+}
+// ---- Élèves à relancer : aucune dispo (saisie ou récurrente) cette semaine ni la suivante ----
+function aRelancer(){
+  var avec = {}; D.lignes.forEach(function(l){ if (l.s <= 1 && l.jours.some(Boolean)) avec[l.nom] = 1; });
+  var M = {};
+  (D.sansDispo || []).forEach(function(l){ if (l.s <= 1 && !avec[l.nom] && okF(l)) M[l.nom] = l; });
+  return Object.keys(M).map(function(n){ return M[n]; }).sort(function(a, b){ return String(a.derniere || '').localeCompare(String(b.derniere || '')) || a.nom.localeCompare(b.nom); });
+}
+function jjmm(c){ var p = String(c || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : '?'; }
+function relances(){
+  var L = aRelancer(), o = document.getElementById('ov'); if (!o) { o = document.createElement('div'); o.id = 'ov'; document.body.appendChild(o); }
+  var msg = 'Bonjour 👋 c’est l’Auto-école Jérémy Leblanc ! Pense à mettre tes disponibilités pour tes prochaines leçons : https://aejeremyleblanc.github.io/dispos/ 🚗 (tu peux aussi prendre ton emploi du temps en photo). Merci !';
+  o.innerHTML = '<div class="ov" onclick="if(event.target===this)fermerE()"><div class="mod"><div class="top"><b>📣 À relancer (' + L.length + ')</b><button class="lien" onclick="fermerE()">✕ Fermer</button></div>' +
+    '<div class="ctrl-i" style="margin-bottom:8px">Ces élèves n’ont aucune dispo cette semaine ni la suivante (ceux en récurrence ne sont pas dedans).</div>' +
+    L.map(function(l){ return '<div class="rel-l"><span class="pt" style="background:' + (D.couleurs[l.moniteur] || '#ff6d00') + '"></span><div><b>' + esc(l.nom) + '</b><small>' +
+      esc([l.moniteur, l.statut, l.derniere ? 'dernières dispos : semaine du ' + jjmm(l.derniere) : ''].filter(Boolean).join(' · ')) + '</small></div>' +
+      '<button class="lien" onclick="fiche(&quot;' + esc(l.nom) + '&quot;)">Voir</button></div>'; }).join('') +
+    '<div class="rel-m"><b>Message à envoyer</b> (SMS, WhatsApp…) :<div id="rel-t">' + esc(msg) + '</div>' +
+    '<button class="e-ok" onclick="copierRel(this)">📋 Copier le message</button></div></div></div>';
+}
+function copierRel(b){
+  var t = document.getElementById('rel-t').textContent;
+  var fin = function(){ b.textContent = '✅ Copié !'; setTimeout(function(){ b.textContent = '📋 Copier le message'; }, 2000); };
+  try { navigator.clipboard.writeText(t).then(fin, function(){ prompt('Copie ce message :', t); }); } catch (e) { prompt('Copie ce message :', t); }
 }
 // ---- « À attribuer » : tous les élèves sans moniteur, toutes semaines confondues ----
 function aAttribuer(){

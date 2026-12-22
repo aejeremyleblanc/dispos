@@ -50,6 +50,22 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .seg-rj button{font-size:13px;padding:9px 6px}
 .seg-rj button.on{background:#c9a227;color:#111;border-color:#c9a227}
 .rj-i{font-size:13px;color:#6b5300;margin-top:6px}
+.rj2{margin-top:10px;border:2px dashed #d6c27a;border-radius:14px;background:#fffdf6;overflow:hidden;transition:all .2s}
+.rj2.on{border:2px solid #c9a227;background:linear-gradient(135deg,#fff8e1,#fffdf6)}
+.rj2-h{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rj2-ic{font-size:22px;flex:none;transition:transform .4s}.rj2.on .rj2-ic{transform:rotate(180deg)}
+.rj2-t{flex:1;line-height:1.25}.rj2-t b{display:block;font-size:15px;color:#1a1a1a}.rj2-t small{font-size:12px;color:#8a7020}
+.sw{flex:none;width:46px;height:26px;border-radius:13px;background:#d9d5c7;position:relative;transition:background .2s}
+.sw span{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.sw.on{background:#c9a227}.sw.on span{left:23px}
+.rj2-n{display:flex;gap:6px;padding:0 12px 8px}
+.rj2-n button{flex:1;border:1px solid #d6c27a;background:#fff;color:#6b5300;font-size:13px;font-weight:700;padding:8px 2px;border-radius:20px;cursor:pointer;font-family:inherit}
+.rj2-n button.on{background:#111;border-color:#111;color:#c9a227}
+.rj2-cal{display:flex;gap:4px;padding:0 12px 6px}
+.rj2-cal span{flex:1;text-align:center;font-size:10px;color:#aaa;background:#f1efe8;border-radius:8px;padding:4px 0}
+.rj2-cal span i{display:block;font-style:normal;font-size:14px;font-weight:800;color:#ccc}
+.rj2-cal span.ok{background:#111;color:#c9a227}.rj2-cal span.ok i{color:#c9a227}
+.rj2-i{font-size:12px;color:#8a7020;padding:0 12px 10px}
 .rj-n{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .rj-n button{flex:1 1 40%;border:1px solid #d6c27a;background:#fff;color:#6b5300;font-size:13px;font-weight:600;padding:8px 6px;border-radius:20px;cursor:pointer;font-family:inherit}
 .rj-n button.on{background:#111;border-color:#111;color:#c9a227}
@@ -176,12 +192,16 @@ function rendre(){
       h += '<button class="ajout" onclick="ajout(' + i + ')">+ Ajouter un créneau</button>';
     }
     {
-      h += '<div class="rj"><div class="rj-q">' + (J.mode && J.mode !== 'non' ? 'Cette dispo' : 'Ce « pas dispo »') + ', c’est :</div><div class="seg seg-rj">' +
-        '<button class="' + (!J.rec ? 'on' : '') + '" onclick="setRec(' + i + ',0)">Seulement le ' + j.toLowerCase() + ' ' + W.dates[i] + '</button>' +
-        '<button class="' + (J.rec ? 'on' : '') + '" onclick="setRec(' + i + ',' + (rythme(J) || 1) + ')">↻ Ça se répète</button></div>' +
-        (J.rec ? '<div class="rj-n">' + [[1,'Chaque semaine'],[2,'1 sem. sur 2'],[3,'1 sem. sur 3'],[4,'1 sem. sur 4']].map(function(o){
-            return '<button class="' + (rythme(J) === o[0] ? 'on' : '') + '" onclick="setRec(' + i + ',' + o[0] + ')">' + o[1] + '</button>'; }).join('') + '</div>' +
-          '<div class="rj-i">' + (J.mode && J.mode !== 'non' ? 'Reprise' : 'Pas dispo') + ' automatiquement ' + (rythme(J) === 1 ? 'chaque semaine' : 'toutes les ' + rythme(J) + ' semaines (prochain : ' + j.toLowerCase() + ' ' + dateDans(W.cle, i, rythme(J)) + ')') + ' : tu ne reviens que si ça change.</div>' : '') + '</div>';
+      var nR = rythme(J), dispoJ = J.mode && J.mode !== 'non';
+      h += '<div class="rj2' + (J.rec ? ' on' : '') + '"><div class="rj2-h" onclick="setRec(' + i + ',' + (J.rec ? 0 : (nR || 1)) + ')">' +
+        '<span class="rj2-ic">🔁</span><div class="rj2-t"><b>' + (dispoJ ? 'Pareil' : 'Pas dispo') + ' tous les ' + j.toLowerCase() + 's ?</b>' +
+        '<small>' + (J.rec ? 'Activé : rempli tout seul les prochaines semaines' : 'Active-le si ça se répète, tu n’auras plus à le remplir') + '</small></div>' +
+        '<span class="sw' + (J.rec ? ' on' : '') + '"><span></span></span></div>' +
+        (J.rec ? '<div class="rj2-n">' + [[1,'Chaque semaine'],[2,'1 sur 2'],[3,'1 sur 3'],[4,'1 sur 4']].map(function(o){
+            return '<button class="' + (nR === o[0] ? 'on' : '') + '" onclick="setRec(' + i + ',' + o[0] + ')">' + o[1] + '</button>'; }).join('') + '</div>' +
+          '<div class="rj2-cal">' + [0,1,2,3,4,5].map(function(k){ var ok = k % nR === 0;
+            return '<span class="' + (ok ? 'ok' : '') + '"><i>' + (ok ? (dispoJ ? '✓' : '✕') : '–') + '</i>' + dateDans(W.cle, i, k) + '</span>'; }).join('') + '</div>' +
+          '<div class="rj2-i">✨ Tu ne reviens que si ça change</div>' : '') + '</div>';
     }
     if (J.mode && J.mode !== 'non') {
       if (J.lieu || J.dep || J.fin || J.inf) {
