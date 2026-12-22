@@ -250,15 +250,21 @@ function lireEdtF(file){
   img.src = url;
 }
 function appliquerEdt(r){
+  // planning daté : on se place sur la bonne semaine
+  var dejaSem = S.sem;
+  if (r.lundi && C.semaines.some(function(s){ return s.cle === r.lundi; })) S.sem = r.lundi;
+  var travail = r.type === 'travail';
   var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0], J = JS(), n = 0;
   (r.jours || []).forEach(function(v, i){
     if (v === null || v === undefined || !J[i] || passeE(W.cle, i) || W.feries.some(function(f){ return f.i === i; })) return;
-    J[i].rec = true; n++;
+    J[i].rec = travail ? 0 : true; delete J[i].sk; n++;
     if (v === 'JOUR') { J[i].mode = 'jour'; J[i].plages = []; }
     else if (!v) { J[i].mode = 'non'; J[i].plages = []; }
     else { J[i].mode = 'plages'; J[i].plages = v.split(';').map(function(p){ return p.split('-'); }); }
   });
-  S.edtMsg = n ? '✅ <b>C’est rempli !</b> Descends et <b>vérifie chaque jour</b> (trajets, semaines A/B, cours en plus), corrige si besoin, puis appuie sur « Envoyer ».' + (r.remarque ? '<br>🔎 À vérifier : ' + esc(r.remarque) : '')
+  S.edtMsg = n ? '✅ <b>C’est rempli' + (S.sem !== dejaSem || travail ? ' pour la ' + esc(W.libelle.toLowerCase()) : '') + ' !</b> ' +
+      (travail ? 'Comme c’est un planning de travail, il ne compte que pour cette semaine : refais la photo quand tu as le planning suivant. ' : '') +
+      'Descends et <b>vérifie chaque jour</b>, corrige si besoin, puis appuie sur « Envoyer ».' + (r.remarque ? '<br>🔎 À vérifier : ' + esc(r.remarque) : '')
     : '⚠️ Aucun jour n’a pu être lu : remplis tes dispos à la main.';
   rendre();
   try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
