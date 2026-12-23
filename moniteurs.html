@@ -122,6 +122,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .rel-m{margin-top:14px;background:#faf8f2;border-radius:10px;padding:10px;font-size:13px}#rel-t{margin:6px 0 10px;padding:8px;background:#fff;border:1px solid #e6dfc8;border-radius:8px;line-height:1.4}
 .aac-d{width:auto!important;display:inline-block!important;margin:0 4px!important;font:inherit;font-size:13px;padding:3px 6px;border:1px solid #bbb;border-radius:8px;margin:0 2px}.db-e{background:#fafafa;border:1px solid #eee;border-radius:10px;padding:8px 10px;margin-top:8px}.db-e small{display:block;color:#666;font-size:12px;margin-top:2px}
 .db-k{border-style:solid!important;background:#fff3e0!important;color:#7a4300!important;border-color:#e65100!important}
+.relbox{background:#fff;border-radius:14px;padding:4px 12px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .cs{margin-top:8px}.cs-l{font-size:12px;font-weight:700;color:#666;margin:8px 0 4px}.cs-c{display:flex;flex-wrap:wrap;gap:6px}
 .cs-c button{border:1.5px solid var(--c);background:#fff;color:#222;border-radius:16px;padding:6px 10px;font-size:13px;font-family:inherit;cursor:pointer}
 .cs-c button.on{background:var(--c);color:#fff;font-weight:700}
@@ -321,7 +322,7 @@ function rendre(){
     var puce = function(m, c){ return '<button class="chip' + (V.f === m ? ' on' : '') + '" onclick="V.f=&quot;' + m + '&quot;;rendre()">' +
         (c ? '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + c + ';margin-right:5px"></span>' : '') + esc(m) + (m === 'À attribuer' && AT ? '<span class="n" style="background:#ff6d00;color:#fff">' + AT + '</span>' : '') + '</button>'; };
     h += '<div class="chips wrap">' + ['Tous'].concat(D.moniteurs.filter(function(m){ return m !== 'À attribuer'; })).map(function(m){ return puce(m, D.couleurs[m]); }).join('') + '</div>';
-    h += '<div class="chips wrap filt"><span class="fl">Voir aussi :</span>' + puce('À attribuer', '#ff6d00') + puce('Boîte auto', '#cc0000') + (doublons().length ? '<button class="chip' + (V.f === 'DBL' ? ' on' : '') + '" onclick="V.f=&quot;DBL&quot;;rendre()">👥 Doublons <span class="n" style="background:#e65100;color:#fff">' + doublons().length + '</span></button>' : '') + (aacTous().length ? '<button class="chip' + (V.f === 'AAC' ? ' on' : '') + '" onclick="V.f=&quot;AAC&quot;;rendre()">🚗 AAC' + (aacARappeler().length ? ' <span class="n" style="background:#d93025;color:#fff">⚠️ ' + aacARappeler().length + '</span>' : '') + '</button>' : '') + (enAttente().length ? '<button class="chip' + (V.f === ATT ? ' on' : '') + '" onclick="V.f=ATT;rendre()">⏸ En attente <span class="n" style="background:#607d8b;color:#fff">' + enAttente().length + '</span></button>' : '') + '</div>';
+    h += '<div class="chips wrap filt"><span class="fl">Voir aussi :</span>' + puce('À attribuer', '#ff6d00') + puce('Boîte auto', '#cc0000') + (nbRel() ? '<button class="chip' + (V.f === 'REL' ? ' on' : '') + '" onclick="V.f=&quot;REL&quot;;rendre()">📣 À relancer <span class="n" style="background:#ff6d00;color:#fff">' + nbRel() + '</span></button>' : '') + (doublons().length ? '<button class="chip' + (V.f === 'DBL' ? ' on' : '') + '" onclick="V.f=&quot;DBL&quot;;rendre()">👥 Doublons <span class="n" style="background:#e65100;color:#fff">' + doublons().length + '</span></button>' : '') + (aacTous().length ? '<button class="chip' + (V.f === 'AAC' ? ' on' : '') + '" onclick="V.f=&quot;AAC&quot;;rendre()">🚗 AAC' + (aacARappeler().length ? ' <span class="n" style="background:#d93025;color:#fff">⚠️ ' + aacARappeler().length + '</span>' : '') + '</button>' : '') + (enAttente().length ? '<button class="chip' + (V.f === ATT ? ' on' : '') + '" onclick="V.f=ATT;rendre()">⏸ En attente <span class="n" style="background:#607d8b;color:#fff">' + enAttente().length + '</span></button>' : '') + '</div>';
   }
   h += '<div class="chips">';
   var FER = (D.feries && D.feries[V.s]) || [], DAT = (D.dates && D.dates[V.s]) || [];
@@ -342,11 +343,10 @@ function rendre(){
   }).sort(function(a, b){ return a.p[0][0] - b.p[0][0]; });
 
   V.vue = 'semaine'; // vue Planning retirée : seule la vue Semaine reste
-  var REL = aRelancer();
-  if (REL.length && D.admin) h += '<button class="rel-b" onclick="relances()">📣 <b>' + REL.length + ' élève' + (REL.length > 1 ? 's' : '') + ' à relancer</b><span>Aucune dispo sur les ' + D.semaines.length + ' semaines affichées · voir la liste ›</span></button>';
   if (D.admin) h += '<div class="top" style="margin:0 4px 8px"><span class="ctrl-i" style="margin:0">' + '👆 Touche un élève pour l’attribuer ou le modifier' + '</span><span><button class="lien" style="font-weight:700" onclick="chercher()">🔍 Élève</button> <button class="lien" style="font-weight:700" onclick="editer()">＋ Saisir</button></span></div>';
   if (V.f === 'À attribuer' && D.admin) { document.getElementById('app').innerHTML = h + panneauAT(); return; }
   if (V.f === ATT && D.admin) { document.getElementById('app').innerHTML = h + panneauAtt(); return; }
+  if (V.f === 'REL' && D.admin) { document.getElementById('app').innerHTML = h + panneauRel(); return; }
   if (V.f === 'DBL' && D.admin) { document.getElementById('app').innerHTML = h + panneauDbl(); return; }
   if (V.f === 'AAC' && D.admin) { document.getElementById('app').innerHTML = h + panneauAAC(); return; }
   if (ferJ && (V.vue === 'planning' || V.vue === 'details')) { document.getElementById('app').innerHTML = h + '<div class="vide">Jour férié (' + esc(ferJ.nom) + ') : pas de leçon.</div>'; return; }
@@ -623,24 +623,35 @@ function changerSt(sel, nom){
 function aRelancer(){
   var avec = {}; D.lignes.forEach(function(l){ if (l.jours.some(Boolean)) avec[l.nom] = 1; });
   var M = {};
-  (D.sansDispo || []).forEach(function(l){ if (!avec[l.nom] && okF(l)) M[l.nom] = l; });
+  (D.sansDispo || []).forEach(function(l){ if (!avec[l.nom] && l.statut !== ATT) M[l.nom] = l; });
   return Object.keys(M).map(function(n){ return M[n]; }).sort(function(a, b){ return String(a.derniere || '').localeCompare(String(b.derniere || '')) || a.nom.localeCompare(b.nom); });
 }
 function jjmm(c){ var p = String(c || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : '?'; }
-function relances(){
-  var L = aRelancer(), mons = D.moniteurs.filter(function(m){ return m !== 'À attribuer'; }), o = document.getElementById('ov'); if (!o) { o = document.createElement('div'); o.id = 'ov'; document.body.appendChild(o); }
+// Élèves qui ont mis des dispos une semaine précédente mais rien pour la semaine choisie (s)
+function manquants(s){
+  var prem = {}, sur = {}, info = {};
+  D.lignes.forEach(function(l){ if (!l.jours.some(Boolean) || l.statut === ATT) return; if (!(l.nom in prem) || l.s < prem[l.nom]) prem[l.nom] = l.s; if (l.s === s) sur[l.nom] = 1; if (!info[l.nom] || l.s > info[l.nom].s) info[l.nom] = l; });
+  return Object.keys(prem).filter(function(n){ return prem[n] < s && !sur[n]; }).map(function(n){
+    var d = info[n]; return { nom: n, moniteur: d.moniteur, statut: d.statut, derS: d.s }; }).sort(function(a, b){ return a.nom.localeCompare(b.nom); });
+}
+function nbRel(){ return manquants(V.s).length + aRelancer().length; }
+function relItem(l, info){
+  return '<div class="rel-w"><div class="rel-l"><span class="pt" style="background:' + (D.couleurs[l.moniteur] || '#ff6d00') + '"></span><div><b>' + esc(l.nom) + '</b><small>' +
+    esc([l.moniteur, l.statut, info].filter(Boolean).join(' · ')) + '</small></div>' +
+    '<div class="rel-x"><button class="lien" onclick="fiche(&quot;' + esc(l.nom) + '&quot;)">Voir</button>' +
+    '<select class="mini sup" style="margin:0" onchange="retirerR(this, &quot;' + esc(l.nom) + '&quot;)"><option value="">🗑 Retirer…</option>' +
+    (D.motifs || []).map(function(m){ return '<option>' + esc(m) + '</option>'; }).join('') + '</select></div></div></div>';
+}
+function panneauRel(){
+  var M = manquants(V.s), A = aRelancer(), sem = (D.semaines[V.s] || '').replace('Semaine ', '');
   var msg = 'Bonjour 👋 Pense à mettre tes disponibilités pour tes prochaines leçons : https://aejeremyleblanc.github.io/dispos/ 🚗 (tu peux aussi prendre ton emploi du temps en photo). Merci !';
-  o.innerHTML = '<div class="ov" onclick="if(event.target===this)fermerE()"><div class="mod"><div class="top"><b>📣 À relancer (' + L.length + ')</b><button class="lien" onclick="fermerE()">✕ Fermer</button></div>' +
-    '<div class="ctrl-i" style="margin-bottom:8px">Ces élèves n’ont aucune dispo sur les semaines affichées (ceux en récurrence ou qui ont rempli une semaine plus loin ne sont pas dedans).</div>' +
-    L.map(function(l){ return '<div class="rel-w"><div class="rel-l"><span class="pt" style="background:' + (D.couleurs[l.moniteur] || '#ff6d00') + '"></span><div><b>' + esc(l.nom) + '</b><small>' +
-      esc([l.moniteur, l.statut, l.derniere ? 'dernières dispos : semaine du ' + jjmm(l.derniere) : ''].filter(Boolean).join(' · ')) + '</small></div>' +
-      '<div class="rel-x"><button class="lien" onclick="fiche(&quot;' + esc(l.nom) + '&quot;)">Voir</button>' +
-      '<select class="mini sup" style="margin:0" onchange="retirerR(this, &quot;' + esc(l.nom) + '&quot;)"><option value="">🗑 Retirer…</option>' +
-      (D.motifs || []).map(function(m){ return '<option>' + esc(m) + '</option>'; }).join('') + '</select></div></div>' +
-      choixSt(l) +
-      '<div class="rel-m2">' + mons.map(function(m){ return '<button class="' + (l.moniteur === m ? 'on' : '') + '" style="--c:' + (D.couleurs[m] || '#999') + '" onclick="monRel(this,&quot;' + esc(l.nom) + '&quot;,&quot;' + esc(m) + '&quot;)">' + esc(m) + '</button>'; }).join('') + '</div></div>'; }).join('') +
-    '<div class="rel-m"><b>Message à envoyer</b> (SMS, WhatsApp…) :<div id="rel-t">' + esc(msg) + '</div>' +
-    '<button class="e-ok" onclick="copierRel(this)">📋 Copier le message</button></div></div></div>';
+  var h = '';
+  if (M.length) h += '<div class="at-t">📅 Pas de dispos pour la semaine ' + esc(sem) + ' (' + M.length + ')</div><div class="relbox">' +
+    M.map(function(l){ return relItem(l, 'dernières dispos : ' + (D.semaines[l.derS] || '').replace('Semaine ', 'semaine ')); }).join('') + '</div>';
+  if (A.length) h += '<div class="at-t">🚫 Aucune dispo sur les ' + D.semaines.length + ' semaines (' + A.length + ')</div><div class="relbox">' +
+    A.map(function(l){ return relItem(l, l.derniere ? 'dernières dispos : semaine du ' + jjmm(l.derniere) : ''); }).join('') + '</div>';
+  if (!h) return '<div class="vide">✅ Personne à relancer pour la semaine ' + esc(sem) + '.</div>';
+  return h + '<div class="rel-m"><b>Message à envoyer</b> (SMS, WhatsApp…) :<div id="rel-t">' + esc(msg) + '</div><button class="e-ok" onclick="copierRel(this)">📋 Copier le message</button></div>';
 }
 // ---- Alerte : élèves « Retiré – Parti en AAC » depuis 6 mois ou plus, pas encore recontactés ----
 function plus6m(c){ var p = String(c || '').split('-'); if (p.length < 3) return null; return new Date(+p[0], +p[1] - 1 + 6, +p[2]); }
@@ -747,7 +758,7 @@ function monRel(b, nom, m){
   var box = b.parentNode; if (b.classList.contains('on')) return;
   box.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); x.disabled = true; }); b.classList.add('on'); b.textContent = '⏳ ' + m;
   google.script.run.withSuccessHandler(function(){ b.textContent = '✓ ' + m; box.querySelectorAll('button').forEach(function(x){ x.disabled = false; }); charger(true); })
-    .withFailureHandler(function(e){ alert(e.message); relances(); }).changerMoniteur(CODE, nom, m);
+    .withFailureHandler(function(e){ alert(e.message); rendre(); }).changerMoniteur(CODE, nom, m);
 }
 function copierRel(b){
   var t = document.getElementById('rel-t').textContent;
