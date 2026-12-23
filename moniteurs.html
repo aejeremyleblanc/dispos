@@ -120,7 +120,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .rel-m2 button{border:1px solid #ddd;background:#fff;border-radius:14px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;border-left:4px solid var(--c)}
 .rel-m2 button.on{background:#111;color:#c9a227;border-color:#111;border-left-color:var(--c)}.rel-l > div:not(.rel-x){flex:1}.rel-x{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.rel-l small{display:block;color:#777;font-size:12px}
 .rel-m{margin-top:14px;background:#faf8f2;border-radius:10px;padding:10px;font-size:13px}#rel-t{margin:6px 0 10px;padding:8px;background:#fff;border:1px solid #e6dfc8;border-radius:8px;line-height:1.4}
-.aac-d{width:auto!important;display:inline-block!important;margin:0 4px!important;font:inherit;font-size:13px;padding:3px 6px;border:1px solid #bbb;border-radius:8px;margin:0 2px}.cs{margin-top:8px}.cs-l{font-size:12px;font-weight:700;color:#666;margin:8px 0 4px}.cs-c{display:flex;flex-wrap:wrap;gap:6px}
+.aac-d{width:auto!important;display:inline-block!important;margin:0 4px!important;font:inherit;font-size:13px;padding:3px 6px;border:1px solid #bbb;border-radius:8px;margin:0 2px}.db-e{background:#fafafa;border:1px solid #eee;border-radius:10px;padding:8px 10px;margin-top:8px}.db-e small{display:block;color:#666;font-size:12px;margin-top:2px}
+.db-k{border-style:solid!important;background:#fff3e0!important;color:#7a4300!important;border-color:#e65100!important}
+.cs{margin-top:8px}.cs-l{font-size:12px;font-weight:700;color:#666;margin:8px 0 4px}.cs-c{display:flex;flex-wrap:wrap;gap:6px}
 .cs-c button{border:1.5px solid var(--c);background:#fff;color:#222;border-radius:16px;padding:6px 10px;font-size:13px;font-family:inherit;cursor:pointer}
 .cs-c button.on{background:var(--c);color:#fff;font-weight:700}
 .at-s{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.at-s select{flex:1 1 55%;margin:0;font-size:14px;padding:8px}
@@ -319,7 +321,7 @@ function rendre(){
     var puce = function(m, c){ return '<button class="chip' + (V.f === m ? ' on' : '') + '" onclick="V.f=&quot;' + m + '&quot;;rendre()">' +
         (c ? '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + c + ';margin-right:5px"></span>' : '') + esc(m) + (m === 'À attribuer' && AT ? '<span class="n" style="background:#ff6d00;color:#fff">' + AT + '</span>' : '') + '</button>'; };
     h += '<div class="chips wrap">' + ['Tous'].concat(D.moniteurs.filter(function(m){ return m !== 'À attribuer'; })).map(function(m){ return puce(m, D.couleurs[m]); }).join('') + '</div>';
-    h += '<div class="chips wrap filt"><span class="fl">Voir aussi :</span>' + puce('À attribuer', '#ff6d00') + puce('Boîte auto', '#cc0000') + (aacTous().length ? '<button class="chip' + (V.f === 'AAC' ? ' on' : '') + '" onclick="V.f=&quot;AAC&quot;;rendre()">🚗 AAC' + (aacARappeler().length ? ' <span class="n" style="background:#d93025;color:#fff">⚠️ ' + aacARappeler().length + '</span>' : '') + '</button>' : '') + (enAttente().length ? '<button class="chip' + (V.f === ATT ? ' on' : '') + '" onclick="V.f=ATT;rendre()">⏸ En attente <span class="n" style="background:#607d8b;color:#fff">' + enAttente().length + '</span></button>' : '') + '</div>';
+    h += '<div class="chips wrap filt"><span class="fl">Voir aussi :</span>' + puce('À attribuer', '#ff6d00') + puce('Boîte auto', '#cc0000') + (doublons().length ? '<button class="chip' + (V.f === 'DBL' ? ' on' : '') + '" onclick="V.f=&quot;DBL&quot;;rendre()">👥 Doublons <span class="n" style="background:#e65100;color:#fff">' + doublons().length + '</span></button>' : '') + (aacTous().length ? '<button class="chip' + (V.f === 'AAC' ? ' on' : '') + '" onclick="V.f=&quot;AAC&quot;;rendre()">🚗 AAC' + (aacARappeler().length ? ' <span class="n" style="background:#d93025;color:#fff">⚠️ ' + aacARappeler().length + '</span>' : '') + '</button>' : '') + (enAttente().length ? '<button class="chip' + (V.f === ATT ? ' on' : '') + '" onclick="V.f=ATT;rendre()">⏸ En attente <span class="n" style="background:#607d8b;color:#fff">' + enAttente().length + '</span></button>' : '') + '</div>';
   }
   h += '<div class="chips">';
   var FER = (D.feries && D.feries[V.s]) || [], DAT = (D.dates && D.dates[V.s]) || [];
@@ -345,6 +347,7 @@ function rendre(){
   if (D.admin) h += '<div class="top" style="margin:0 4px 8px"><span class="ctrl-i" style="margin:0">' + '👆 Touche un élève pour l’attribuer ou le modifier' + '</span><span><button class="lien" style="font-weight:700" onclick="chercher()">🔍 Élève</button> <button class="lien" style="font-weight:700" onclick="editer()">＋ Saisir</button></span></div>';
   if (V.f === 'À attribuer' && D.admin) { document.getElementById('app').innerHTML = h + panneauAT(); return; }
   if (V.f === ATT && D.admin) { document.getElementById('app').innerHTML = h + panneauAtt(); return; }
+  if (V.f === 'DBL' && D.admin) { document.getElementById('app').innerHTML = h + panneauDbl(); return; }
   if (V.f === 'AAC' && D.admin) { document.getElementById('app').innerHTML = h + panneauAAC(); return; }
   if (ferJ && (V.vue === 'planning' || V.vue === 'details')) { document.getElementById('app').innerHTML = h + '<div class="vide">Jour férié (' + esc(ferJ.nom) + ') : pas de leçon.</div>'; return; }
   if (V.vue === 'semaine') {
@@ -645,6 +648,61 @@ function frD(c){ var p = String(c || '').split('-'); return p.length < 3 ? '' : 
 function aacARappeler(){
   var auj = new Date(); auj.setHours(0, 0, 0, 0);
   return (D.retires || []).filter(function(r){ var d = plus6m(r.date); return /Parti en AAC/.test(r.statut) && !r.rdv && d && d <= auj; });
+}
+// ---- Doublons : même élève saisi sous deux orthographes (« Lucas P » / « lucas pierre », « Pierre Lucas », faute de frappe) ----
+function nDbl(t){ return sansAcc(t).replace(/[.]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function levD(a, b){
+  if (Math.abs(a.length - b.length) > 1) return 9;
+  var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+  for (i = 1; i <= a.length; i++) { var q = [i]; for (j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; }
+  return p[b.length];
+}
+function transp(a, b){ if (a.length !== b.length) return false; var d = []; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) d.push(i); return d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]]; }
+function tokOk(x, y){ return x === y || (x.length < y.length ? y.indexOf(x) === 0 : x.indexOf(y) === 0) || (x.length >= 5 && (levD(x, y) <= 1 || transp(x, y))); }
+function memeEleve(a, b){
+  if (a === b) return true;
+  if (a.length >= 6 && (levD(a, b) <= 1 || transp(a, b))) return true;
+  var A = a.split(' '), B = b.split(' '); if (A.length !== B.length || A.length > 4) return false;
+  var essai = function(B2){ var exact = false; for (var i = 0; i < A.length; i++) { if (!tokOk(A[i], B2[i])) return false; if (A[i] === B2[i] && A[i].length >= 3) exact = true; } return exact; };
+  if (essai(B)) return true;
+  return A.length === 2 && essai([B[1], B[0]]);
+}
+function doublons(){
+  var info = {}; D.lignes.concat(D.sansDispo || []).forEach(function(l){ if (!info[l.nom]) info[l.nom] = l; });
+  var N = Object.keys(info).sort(function(a, b){ return a.localeCompare(b); }), ign = D.ignores || [], R = [];
+  for (var i = 0; i < N.length; i++) for (var j = i + 1; j < N.length; j++) {
+    var a = nDbl(N[i]), b = nDbl(N[j]), cle = [a, b].sort().join('|');
+    if (a && b && ign.indexOf(cle) < 0 && memeEleve(a, b)) R.push({ a: info[N[i]], b: info[N[j]], cle: cle });
+  }
+  return R;
+}
+function descDbl(l){
+  var sem = D.lignes.filter(function(x){ return x.nom === l.nom && x.jours && x.jours.some(Boolean); }).map(function(x){ return x.s; });
+  return '<div class="db-e"><b>' + esc(l.nom) + '</b><small>' + esc([l.commune, l.etab, l.moniteur, l.statut].filter(Boolean).join(' · ')) + '<br>' +
+    (sem.length ? '📅 Dispos semaine' + (sem.length > 1 ? 's' : '') + ' du ' + sem.map(function(s){ return (D.semaines[s] || '').replace('Semaine du ', '').split(' au ')[0]; }).join(', ') : 'Pas de dispos sur les semaines affichées') + '</small></div>';
+}
+function panneauDbl(){
+  var L = doublons();
+  if (!L.length) return '<div class="vide">✅ Aucun doublon repéré.</div>';
+  return L.map(function(x, i){
+    var A = esc(x.a.nom), B = esc(x.b.nom);
+    return '<div class="at" style="border-left-color:#e65100"><div class="at-n">👥 Le même élève ?</div>' + descDbl(x.a) + descDbl(x.b) +
+      '<div class="cs-l">Garder le nom :</div><div class="at-s">' +
+      '<button class="at-p db-k" onclick="fusion(this,&quot;' + A + '&quot;,&quot;' + B + '&quot;)">✅ ' + A + '</button>' +
+      '<button class="at-p db-k" onclick="fusion(this,&quot;' + B + '&quot;,&quot;' + A + '&quot;)">✅ ' + B + '</button></div>' +
+      '<div class="at-s"><button class="at-p" onclick="pasDbl(this,' + i + ')">✋ Ce sont 2 élèves différents</button></div></div>';
+  }).join('');
+}
+function fusion(b, garder, enlever){
+  if (!confirm('Fusionner « ' + enlever + ' » dans « ' + garder + ' » ?\nSes dispos passeront au nom « ' + garder + ' » et « ' + enlever + ' » disparaîtra de la liste.')) return;
+  var w = b.closest('.at'); w.style.opacity = .4; w.querySelectorAll('button').forEach(function(x){ x.disabled = true; });
+  google.script.run.withSuccessHandler(function(){ charger(true); }).withFailureHandler(function(e){ alert(e.message); w.style.opacity = 1; w.querySelectorAll('button').forEach(function(x){ x.disabled = false; }); })
+    .fusionnerEleves(CODE, garder, enlever);
+}
+function pasDbl(b, i){
+  var x = doublons()[i]; if (!x) return;
+  D.ignores = (D.ignores || []).concat([x.cle]); rendre();
+  google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(e){ alert(e.message); charger(true); }).ignorerDoublon(CODE, x.cle);
 }
 function aacTous(){ return (D.retires || []).filter(function(r){ return /Parti en AAC/.test(r.statut); }); }
 function panneauAAC(){
