@@ -58,6 +58,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .pop-b{display:block;background:#111;color:#c9a227;text-decoration:none;font-weight:800;border-radius:12px;padding:13px;margin:12px 0;font-size:15px}
 .pop-a{background:#f6f4ee;border-radius:10px;padding:10px;font-size:13px;line-height:1.4;text-align:left}.pop-a a{color:#8a7020}.pop-t{display:block;text-align:center;margin-top:8px;font-size:17px;font-weight:800;text-decoration:none;background:#fff;border:1px solid #e6dfc8;border-radius:10px;padding:9px}
 .pop-ok{margin-top:12px;width:100%;background:#c9a227;color:#111;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}
+.wk{display:flex;align-items:center;gap:8px;background:#111;border-radius:14px;padding:8px;margin:4px 0 8px;position:sticky;top:6px;z-index:5;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.wk-a{flex:none;width:44px;height:44px;border-radius:12px;border:0;background:#c9a227;color:#111;font-size:28px;font-weight:800;line-height:1;cursor:pointer;font-family:inherit}
+.wk-a:disabled{background:#333;color:#666;cursor:default}
+.wk-c{flex:1;text-align:center;color:#fff;line-height:1.2}.wk-c small{display:block;color:#c9a227;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.wk-c b{display:block;font-size:16px}.wk-ok{display:inline-block;margin-top:2px;font-size:11px;color:#111;background:#7cd992;border-radius:8px;padding:1px 7px;font-weight:700}
+.wk-d{display:flex;gap:6px;margin-bottom:4px}.wk-d button{flex:1;border:1px solid #e3dcc5;background:#fff;border-radius:10px;padding:7px 2px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:#555}
+.wk-d button.on{border:2px solid #c9a227;color:#111;background:#fff8e1}.wk-d button.ok{color:#1b7a34}
 .rj2{margin-top:10px;border:2px dashed #d6c27a;border-radius:14px;background:#fffdf6;overflow:hidden;transition:all .2s}
 .rj2.on{border:2px solid #c9a227;background:linear-gradient(135deg,#fff8e1,#fffdf6)}
 .rj2-h{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -164,10 +171,6 @@ function rendre(){
   ['Demi-pensionnaire','Interne'].forEach(function(v){ h += '<button class="' + (S.regime === v ? 'on' : '') + '" onclick="S.regime=(S.regime===&quot;' + v + '&quot;?&quot;&quot;:&quot;' + v + '&quot;);rendre()">' + v + '</button>'; });
   h += '</div></div>';
 
-  h += '<div class="card"><h2>Semaine</h2><div class="seg">';
-  C.semaines.forEach(function(s){ h += '<button class="' + (S.sem === s.cle ? 'on' : '') + '" onclick="S.sem=&quot;' + s.cle + '&quot;;rendre()">' + esc(s.libelle.replace('Semaine du ', 'Du ')) + (S.env[s.cle] ? ' ✓' : '') + '</button>'; });
-  h += '</div><div class="muted" style="margin-top:8px">Chaque semaine se remplit à part : change de semaine en haut pour la suivante. Seuls les jours ↻ sont repris automatiquement.</div></div>';
-
   h += '<div class="edt">' +
     '<div class="edt-t">⚡ Pas envie de tout remplir ?</div>' +
     '<div class="edt-s">Prends en photo ton emploi du temps :<br><b>tes dispos se mettent automatiquement !</b></div>' +
@@ -176,7 +179,15 @@ function rendre(){
     '<div class="edt-w">⚠️ <b>Attention :</b> vérifie bien que chaque jour correspond à ton emploi du temps avant d’envoyer.</div>' +
     (S.edtMsg ? '<div class="edt-m">' + S.edtMsg + '</div>' : '') +
     '<div class="edt-r">Photo lue par l’IA de Google, non conservée par l’auto-école.</div></div>';
-  h += '<div class="card"><h2>Mes disponibilités</h2>';
+  // Choix de la semaine, collé au-dessus des jours
+  var iS = Math.max(0, C.semaines.map(function(x){ return x.cle; }).indexOf(S.sem));
+  h += '<div class="card"><h2>Mes disponibilités</h2>' +
+    '<div class="wk"><button class="wk-a" ' + (iS === 0 ? 'disabled' : 'onclick="allerSem(' + (iS - 1) + ')"') + ' aria-label="Semaine précédente">‹</button>' +
+    '<div class="wk-c"><small>Semaine ' + (iS + 1) + ' sur ' + C.semaines.length + '</small><b>' + esc(C.semaines[iS].libelle.replace('Semaine du ', 'Du ')) + '</b>' +
+    (S.env[C.semaines[iS].cle] ? '<span class="wk-ok">✓ envoyée</span>' : '') + '</div>' +
+    '<button class="wk-a" ' + (iS === C.semaines.length - 1 ? 'disabled' : 'onclick="allerSem(' + (iS + 1) + ')"') + ' aria-label="Semaine suivante">›</button></div>' +
+    '<div class="wk-d">' + C.semaines.map(function(x, k){ return '<button class="' + (k === iS ? 'on' : '') + (S.env[x.cle] ? ' ok' : '') + '" onclick="allerSem(' + k + ')">' + esc(x.dates[0]) + (S.env[x.cle] ? ' ✓' : '') + '</button>'; }).join('') + '</div>' +
+    '<div class="muted" style="margin:6px 0 4px">Remplis chaque semaine avec les flèches ‹ › (les jours 🔁 se recopient tout seuls).</div>';
   var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0];
   C.jours.forEach(function(j, i){
     if (passeE(W.cle, i)) return;
@@ -271,6 +282,8 @@ function appliquerEdt(r){
   rendre();
   try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
 }
+function allerSem(k){ var x = C.semaines[k]; if (!x) return; S.sem = x.cle; var g = document.getElementById('go'); if (g) g.style.display = ''; rendre();
+  var c = document.querySelector('.wk'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - 10, behavior: 'smooth' }); }
 function rythme(J){ return J.rec === true ? 1 : (+J.rec || 0); }
 function ecartS(a, b){ return Math.round((new Date(b) - new Date(a)) / 604800000); }
 function setRec(i, n){ var J = JS()[i]; J.rec = n; delete J.sk; rendre(); }
@@ -310,7 +323,9 @@ function envoyer(){
     document.getElementById('app').innerHTML = '<div class="card ok"><div class="big">✅</div><h2>C’est envoyé, merci !</h2>' +
       '<p>' + esc(sem) + '</p>' + (r.moniteur ? '<p>Ton moniteur : <b>' + esc(r.moniteur) + '</b></p>' : '') +
       (d.recurJ.some(Boolean) ? '<p class="muted">↻ Repris automatiquement : ' + C.jours.map(function(x, i){ return d.recurJ[i] ? x + (d.recurJ[i] > 1 ? ' (1 sem. sur ' + d.recurJ[i] + ')' : '') : ''; }).filter(Boolean).join(', ') + '</p>' : '') +
-      '<button class="ajout" onclick="location.reload()">Remplir une autre semaine</button></div>';
+      (function(){ var k = C.semaines.map(function(x){ return x.cle; }).indexOf(S.sem) + 1;
+        return k < C.semaines.length ? '<button class="edt-b" style="margin-top:12px" onclick="allerSem(' + k + ')">Remplir la semaine suivante ›</button>' : ''; })() +
+      '<button class="ajout" onclick="location.reload()">Revenir au début</button></div>';
     popupCR();
   }).withFailureHandler(function(e){
     b.disabled = false; b.textContent = 'Envoyer mes disponibilités'; erreur(e.message || 'Erreur, réessaie.');
