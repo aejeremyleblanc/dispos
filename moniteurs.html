@@ -644,15 +644,12 @@ function aacARappeler(){
 }
 function aacListe(){
   var L = aacARappeler(), o = document.getElementById('ov'); if (!o) { o = document.createElement('div'); o.id = 'ov'; document.body.appendChild(o); }
-  var msg = 'Bonjour 👋 Cela fait 6 mois que tu as commencé ta conduite accompagnée 🚗 C’est le moment de prévoir ton rendez-vous pédagogique en voiture. Appelle-nous au 06 10 14 17 04 pour fixer la date. À bientôt !';
   o.innerHTML = '<div class="ov" onclick="if(event.target===this)fermerE()"><div class="mod"><div class="top"><b>🚗 AAC depuis 6 mois (' + L.length + ')</b><button class="lien" onclick="fermerE()">✕ Fermer</button></div>' +
     '<div class="ctrl-i" style="margin-bottom:8px">Élèves retirés « Parti en AAC » il y a 6 mois ou plus : à recontacter pour le rendez-vous pédagogique en voiture.</div>' +
     (L.length ? L.map(function(r){ return '<div class="rel-w"><div class="rel-l"><span class="pt" style="background:#1a73e8"></span><div><b>' + esc(r.nom) + '</b><small>' +
       esc(['Parti en AAC le ' + frD(r.date), r.moniteur].filter(Boolean).join(' · ')) + '</small></div></div>' +
       '<div class="at-s"><button class="at-p" style="border-style:solid;background:#e8f0fe;color:#0b3d91;border-color:#1a73e8" onclick="aacAction(this,&quot;' + esc(r.nom) + '&quot;,1)">↩ Remettre dans l’appli en « RVP 1 »</button>' +
-      '<button class="at-p" onclick="aacAction(this,&quot;' + esc(r.nom) + '&quot;,0)">✅ Déjà recontacté</button></div></div>'; }).join('') : '<div class="vide">✅ Personne à recontacter.</div>') +
-    '<div class="rel-m"><b>Message à envoyer</b> (SMS, WhatsApp…) :<div id="rel-t">' + esc(msg) + '</div>' +
-    '<button class="e-ok" onclick="copierRel(this)">📋 Copier le message</button></div></div></div>';
+      '<button class="at-p" onclick="aacAction(this,&quot;' + esc(r.nom) + '&quot;,0)">✅ Déjà recontacté</button></div></div>'; }).join('') : '<div class="vide">✅ Personne à recontacter.</div>') + '</div></div>';
 }
 function aacAction(b, nom, remettre){
   var w = b.closest('.rel-w'); w.style.opacity = .4; b.parentNode.querySelectorAll('button').forEach(function(x){ x.disabled = true; });
