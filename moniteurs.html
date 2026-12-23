@@ -648,9 +648,7 @@ function panneauAAC(){
     .sort(function(a, b){ return (b.ok - a.ok) || ((a.d || 0) - (b.d || 0)); });
   var n = L.filter(function(x){ return x.ok; }).length;
   if (!L.length) return '<div class="vide">Aucun élève parti en AAC.</div>';
-  return '<div class="at-t" style="color:#0b3d91">🚗 ' + L.length + ' élève' + (L.length > 1 ? 's' : '') + ' parti' + (L.length > 1 ? 's' : '') + ' en AAC' +
-    (n ? ' · <span style="color:#d93025">⚠️ ' + n + ' à recontacter</span>' : '') +
-    '<br><small>À 6 mois, le moniteur envoie le lien des dispos pour le rendez-vous pédagogique en voiture. Dès que l’élève remplit ses dispos, il revient tout seul dans le planning en « RVP 1 ».</small></div>' +
+  return '' +
     L.map(function(x){ var r = x.r;
       return '<div class="at" style="border-left-color:' + (x.ok ? '#d93025' : '#1a73e8') + (x.ok ? ';background:#fdecea' : '') + '"><div class="at-n"><b>' + esc(r.nom) + '</b>' +
         (x.ok ? ' <span class="tag" style="background:#d93025;color:#fff">⚠️ 6 mois atteints</span>' : '') + '</div>' +
