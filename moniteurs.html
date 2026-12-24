@@ -180,7 +180,7 @@ select.mini{width:auto;padding:6px;font-size:13px;margin-top:8px}
 .tl-det a{color:#111;font-weight:600}
 .resume{font-size:13px;color:#555;margin:0 0 8px}
 .pt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;flex:none;vertical-align:-1px}
-.nv{background:#ff6d00;color:#fff;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 6px rgba(255,109,0,.35)}.nv-a{background:#2e7d32!important}.nv-a button{color:#2e7d32!important}
+.nv{background:#ff6d00;color:#fff;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 6px rgba(255,109,0,.35)}.nv-c{background:#1565c0!important}.nv-c button{color:#1565c0!important}.nv-a{background:#2e7d32!important}.nv-a button{color:#2e7d32!important}
 .nv .t{flex:1;line-height:1.35}
 .nv button{flex:none;background:#fff;color:#ff6d00;border:0;border-radius:10px;padding:9px 12px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
 .nv-b{display:inline-block;background:#ff6d00;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px;letter-spacing:.03em}
@@ -242,6 +242,16 @@ window.google = { script: { run: mkRun({}) } };
 var VU = 0; try { VU = +localStorage.getItem('ajl_vu') || 0; if (!VU) { VU = Date.now() - 86400000; localStorage.setItem('ajl_vu', VU); } } catch (e) { VU = Date.now() - 86400000; }
 function nouveau(l){ return !!(l.maj && l.maj > VU); }
 function vu(){ VU = Date.now(); try { localStorage.setItem('ajl_vu', VU); } catch (e) {} rendre(); }
+// Bandeau « attribués » : ce qui a été attribué depuis le dernier « Vu » de cet appareil (sauf ce que cet appareil a fait lui-même)
+var VUA = 0, MES = {};
+try { VUA = +localStorage.getItem('ajl_vua') || 0; if (!VUA) { VUA = Date.now(); localStorage.setItem('ajl_vua', VUA); } MES = JSON.parse(localStorage.getItem('ajl_mes') || '{}'); } catch (e) { VUA = Date.now(); }
+function mien(nom){ MES[nom] = Date.now(); try { localStorage.setItem('ajl_mes', JSON.stringify(MES)); } catch (e) {} return nom; }
+function vuA(){ VUA = Date.now(); try { localStorage.setItem('ajl_vua', VUA); } catch (e) {} rendre(); }
+function attrRecentes(){
+  var M = {};
+  (D.attributions || []).forEach(function(a){ if (a.t > VUA && !(MES[a.nom] && Math.abs(MES[a.nom] - a.t) < 300000)) M[a.nom] = a; });
+  return Object.keys(M).map(function(n){ return M[n]; }).sort(function(a, b){ return b.t - a.t; });
+}
 var CODE = '', D = null, V = { s:0, j:1, f:'Tous', vue:'planning', open:'' };
 try { CODE = localStorage.getItem('ajl_code') || 'libre'; } catch (e) { CODE = 'libre'; }
 var JC = ['Lun','Mar','Mer','Jeu','Ven','Sam'], JL = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
@@ -321,6 +331,8 @@ function rendre(){
   var bVu = D.horsLigne ? '' : '<button onclick="vu()">✓ Vu</button>', bans = '';
   if (NV.length) bans += '<div class="nv"><div class="t">🔔 <b>' + NV.length + ' élève' + (NV.length > 1 ? 's ont' : ' a') + ' rempli ses dispos</b> depuis ta dernière visite (à attribuer) : ' + NV.map(esc).join(', ') + '</div>' + bVu + '</div>';
   if (NAk.length) bans += '<div class="nv nv-a"><div class="t">✅ <b>' + NAk.length + ' élève' + (NAk.length > 1 ? 's déjà attribués ont' : ' déjà attribué a') + ' mis ses dispos</b> : ' + NAk.map(function(n){ return esc(n) + ' → <b>' + esc(NA[n]) + '</b>'; }).join(', ') + '</div>' + (NV.length ? '' : bVu) + '</div>';
+  var AR = attrRecentes();
+  if (AR.length && D.admin) bans += '<div class="nv nv-c"><div class="t">📌 <b>' + AR.length + ' élève' + (AR.length > 1 ? 's attribués' : ' attribué') + '</b> : ' + AR.map(function(a){ var d = new Date(a.t); return esc(a.nom) + ' → <b>' + esc(a.moniteur) + '</b> <span style="opacity:.8;font-size:12px">(' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + 'h' + ('0' + d.getMinutes()).slice(-2) + ')</span>'; }).join(', ') + '</div>' + (D.horsLigne ? '' : '<button onclick="vuA()">✓ Vu</button>') + '</div>';
   if (bans) h = h.replace('<div class="chips">', function(){ return bans + '<div class="chips">'; });
   D.semaines.forEach(function(s, i){ if (passe(i, 5)) return; h += '<button class="chip' + (V.s === i ? ' on' : '') + '" onclick="V.s=' + i + ';rendre()">' + esc(s.replace('Semaine du ', '')) + (D.lignes.some(function(l){ return l.s === i && nouveau(l); }) ? '<span class="pt-nv"></span>' : '') + '</button>'; });
   h += '</div>';
@@ -766,7 +778,7 @@ function monRel(b, nom, m){
   var box = b.parentNode; if (b.classList.contains('on')) return;
   box.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); x.disabled = true; }); b.classList.add('on'); b.textContent = '⏳ ' + m;
   google.script.run.withSuccessHandler(function(){ b.textContent = '✓ ' + m; box.querySelectorAll('button').forEach(function(x){ x.disabled = false; }); charger(true); })
-    .withFailureHandler(function(e){ alert(e.message); rendre(); }).changerMoniteur(CODE, nom, m);
+    .withFailureHandler(function(e){ alert(e.message); rendre(); }).changerMoniteur(CODE, mien(nom), m);
 }
 function copierRel(b){
   var t = document.getElementById('rel-t').textContent;
@@ -831,7 +843,7 @@ function monChip(b, nom, m){
     D.lignes.concat(D.sansDispo || []).forEach(function(x){ if (x.nom === nom) x.moniteur = m; });
     box.querySelectorAll('button').forEach(function(x){ x.disabled = false; });
     if (!occupe()) rendre();
-  }).withFailureHandler(function(e){ alert(e.message); box.querySelectorAll('button').forEach(function(x){ x.disabled = false; }); }).changerMoniteur(CODE, nom, m);
+  }).withFailureHandler(function(e){ alert(e.message); box.querySelectorAll('button').forEach(function(x){ x.disabled = false; }); }).changerMoniteur(CODE, mien(nom), m);
 }
 function ctrlStatut(l){
   return '<div class="at-s"><select onchange="statutAT(this,&quot;' + esc(l.nom) + '&quot;,this.value)">' +
@@ -871,13 +883,13 @@ function panneauAtt(){
 }
 function attribuer(b, nom, m){
   b.parentNode.querySelectorAll('button').forEach(function(x){ x.disabled = true; }); b.textContent = '⏳ ' + m;
-  google.script.run.withSuccessHandler(function(){ charger(true); }).withFailureHandler(function(e){ alert(e.message); charger(true); }).changerMoniteur(CODE, nom, m);
+  google.script.run.withSuccessHandler(function(){ charger(true); }).withFailureHandler(function(e){ alert(e.message); charger(true); }).changerMoniteur(CODE, mien(nom), m);
 }
 function changer(sel, nom){
   if (!sel.value) return;
   sel.disabled = true;
   google.script.run.withSuccessHandler(charger).withFailureHandler(function(e){ alert(e.message); sel.disabled = false; })
-    .changerMoniteur(CODE, nom, sel.value);
+    .changerMoniteur(CODE, mien(nom), sel.value);
 }
 charger();
 // ---- Icône sur l'écran d'accueil (seulement sur le site GitHub) ----
