@@ -127,7 +127,8 @@ window.google = { script: { run: mkRun({}) } };
   jours: C.jours.map(function(){ return { mode:'non', plages:[] }; }) };
 try { var m = JSON.parse(localStorage.getItem('ajl_eleve') || 'null');
   if (m) { ['nom','tel','email','commune','etab','etabNom','ba','recur','regime'].forEach(function(k){ if (m[k] !== undefined) S[k] = m[k]; });
-    if (m.sj) C.semaines.forEach(function(s){ if (m.sj[s.cle] && m.sj[s.cle].length === C.jours.length) S.sj[s.cle] = m.sj[s.cle]; });
+    if (m.sj) { var lim16 = new Date(Date.now() - 112 * 86400000).toISOString().slice(0, 10); Object.keys(m.sj).forEach(function(c){ if (c >= lim16 && m.sj[c] && m.sj[c].length === C.jours.length) S.sj[c] = m.sj[c]; }); }
+    if (m.auto) S.auto = m.auto;
     if (m.env) S.env = m.env; } } catch (e) {}
 // Jour déjà passé (on ne le propose plus)
 function passeE(cle, i){
@@ -135,7 +136,34 @@ function passeE(cle, i){
   return d < t;
 }
 // Chaque semaine a ses propres dispos ; une nouvelle semaine reprend seulement les jours ↻
+// Semaine pré-remplie par la récurrence ? (les semaines passées sont gardées sur le téléphone pour ça)
+function autoJours(cle){
+  var avant = Object.keys(S.sj).filter(function(c){ return c < cle; }).sort().reverse();
+  return C.jours.map(function(x, i){
+    for (var k = 0; k < avant.length; k++) {
+      var P = S.sj[avant[k]][i];
+      if (!P || P.sk) continue;
+      var n = rythme(P);
+      if (!n) break;
+      if (ecartS(avant[k], cle) % n === 0) { var c = JSON.parse(JSON.stringify(P)); delete c.sk; return c; }
+      return { mode:'non', plages:[], sk:1 };
+    }
+    return { mode:'non', plages:[] };
+  });
+}
+function estAuto(cle){
+  if (S.env[cle]) return false;
+  if (S.sj[cle]) return !!(S.auto && S.auto[cle]);
+  return autoJours(cle).some(function(J){ return J.mode && J.mode !== 'non'; });
+}
 function JS(){
+  if (!S.sj[S.sem]) {
+    S.sj[S.sem] = autoJours(S.sem);
+    if (S.sj[S.sem].some(function(J){ return J.mode && J.mode !== 'non'; })) { S.auto = S.auto || {}; S.auto[S.sem] = true; }
+  }
+  return S.sj[S.sem];
+}
+function JS_old(){
   if (!S.sj[S.sem]) {
     var avant = C.semaines.map(function(s){ return s.cle; }).filter(function(c){ return c < S.sem && S.sj[c]; }).reverse();
     S.sj[S.sem] = C.jours.map(function(x, i){
@@ -187,10 +215,11 @@ function rendre(){
   h += '<div class="card"><h2>Mes disponibilités</h2>' +
     '<div class="wk"><button class="wk-a" ' + (iS === 0 ? 'disabled' : 'onclick="allerSem(' + (iS - 1) + ')"') + ' aria-label="Semaine précédente">‹</button>' +
     '<div class="wk-c"><small>Semaine ' + (iS + 1) + ' sur ' + C.semaines.length + '</small><b>' + esc(C.semaines[iS].libelle.replace('Semaine du ', 'Du ')) + '</b>' +
-    (S.env[C.semaines[iS].cle] ? '<span class="wk-ok">✓ envoyée</span>' : '') + '</div>' +
+    (S.env[C.semaines[iS].cle] ? '<span class="wk-ok">✓ envoyée</span>' : (estAuto(C.semaines[iS].cle) ? '<span class="wk-ok" style="background:#e8f0fe;color:#0b3d91">🔁 déjà remplie</span>' : '')) + '</div>' +
     '<button class="wk-a" ' + (iS === C.semaines.length - 1 ? 'disabled' : 'onclick="allerSem(' + (iS + 1) + ')"') + ' aria-label="Semaine suivante">›</button></div>' +
-    '<div class="wk-d">' + C.semaines.map(function(x, k){ return '<button class="' + (k === iS ? 'on' : '') + (S.env[x.cle] ? ' ok' : '') + '" onclick="allerSem(' + k + ')">' + esc(x.dates[0]) + (S.env[x.cle] ? ' ✓' : '') + '</button>'; }).join('') + '</div>' +
-    '<div class="muted" style="margin:6px 0 4px">Remplis chaque semaine avec les flèches ‹ › (les jours 🔁 se recopient tout seuls).</div>';
+    '<div class="wk-d">' + C.semaines.map(function(x, k){ return '<button class="' + (k === iS ? 'on' : '') + (S.env[x.cle] || estAuto(x.cle) ? ' ok' : '') + '" onclick="allerSem(' + k + ')">' + esc(x.dates[0]) + (S.env[x.cle] ? ' ✓' : (estAuto(x.cle) ? ' 🔁' : '')) + '</button>'; }).join('') + '</div>' +
+    '<div class="muted" style="margin:6px 0 4px">Remplis chaque semaine avec les flèches ‹ › (les jours 🔁 se recopient tout seuls).</div>' +
+    (estAuto(S.sem) ? '<div style="background:#e8f0fe;border:1px solid #1a73e8;color:#0b3d91;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.4">🔁 <b>Cette semaine est déjà remplie automatiquement</b> grâce à ta récurrence : tes moniteurs la voient déjà. <b>Rien à renvoyer</b>, sauf si tu veux changer quelque chose.</div>' : '');
   var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0];
   C.jours.forEach(function(j, i){
     if (passeE(W.cle, i)) return;
@@ -289,12 +318,13 @@ function allerSem(k){ var x = C.semaines[k]; if (!x) return; S.sem = x.cle; var 
   var c = document.querySelector('.wk'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - 10, behavior: 'smooth' }); }
 function rythme(J){ return J.rec === true ? 1 : (+J.rec || 0); }
 function ecartS(a, b){ return Math.round((new Date(b) - new Date(a)) / 604800000); }
-function setRec(i, n){ var J = JS()[i]; J.rec = n; delete J.sk; rendre(); }
+function modifie(){ if (S.auto && S.auto[S.sem]) { delete S.auto[S.sem]; } }
+function setRec(i, n){ modifie(); var J = JS()[i]; J.rec = n; delete J.sk; rendre(); }
 function dateDans(cle, i, sem){ var p = String(cle).split('-'), d = new Date(+p[0], p[1] - 1, +p[2] + i + 7 * sem); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }
-function mode(i, m){ delete JS()[i].sk; JS()[i].mode = m; if (m === 'plages' && !JS()[i].plages.length) JS()[i].plages.push(['','']); rendre(); }
-function ajout(i){ JS()[i].plages.push(['','']); rendre(); }
-function suppr(i, k){ JS()[i].plages.splice(k, 1); if (!JS()[i].plages.length) JS()[i].mode = 'non'; rendre(); }
-function heure(i, k, w, v){ JS()[i].plages[k][w] = v; }
+function mode(i, m){ modifie(); delete JS()[i].sk; JS()[i].mode = m; if (m === 'plages' && !JS()[i].plages.length) JS()[i].plages.push(['','']); rendre(); }
+function ajout(i){ modifie(); JS()[i].plages.push(['','']); rendre(); }
+function suppr(i, k){ modifie(); JS()[i].plages.splice(k, 1); if (!JS()[i].plages.length) JS()[i].mode = 'non'; rendre(); }
+function heure(i, k, w, v){ modifie(); JS()[i].plages[k][w] = v; }
 function erreur(t){ var e = document.getElementById('err'); e.textContent = t; e.style.display = 'block'; window.scrollTo(0, 0); }
 
 function envoyer(){
