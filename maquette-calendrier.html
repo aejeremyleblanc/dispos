@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex">
+<title>Maquette calendrier – Auto-école Jérémy Leblanc</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f4f2ee;color:#1a1a1a;padding-bottom:96px}
+header{background:#111;color:#fff;padding:16px 18px 14px;border-bottom:3px solid #c9a227}
+.ecole{color:#c9a227;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+h1{margin:4px 0 0;font-size:22px}
+main{padding:14px;max-width:560px;margin:0 auto}
+.demo{background:#fff8e1;border:1px dashed #c9a227;border-radius:12px;padding:10px 12px;font-size:13px;color:#6b5300;margin-bottom:12px}
+.card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+h2{margin:0 0 4px;font-size:18px}
+.muted{color:#777;font-size:13px;line-height:1.4}
+.cal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}
+.jh{font-size:11px;font-weight:800;color:#999;text-align:center;text-transform:uppercase}
+.wl{grid-column:1/-1;font-size:12px;font-weight:700;color:#8a6d0a;margin:8px 0 -2px}
+.d{position:relative;aspect-ratio:1/1.05;border-radius:12px;border:1.5px solid #e6e1d6;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;font-weight:700;cursor:pointer;padding:2px;user-select:none;-webkit-tap-highlight-color:transparent}
+.d small{font-size:9.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:700;line-height:1.1;text-align:center;margin-top:2px}
+.d .r{position:absolute;top:2px;right:4px;font-size:10px}
+.d.off{background:#f1f1f1;color:#bbb;border-color:#eee;cursor:default}
+.d.fer{background:#f1f1f1;color:#aaa;border-color:#eee;cursor:default}
+.d.fer small{color:#b07}
+.d.j{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.d.p{background:#1565c0;border-color:#1565c0;color:#fff}
+.d.a{background:#f9a825;border-color:#f9a825;color:#222}
+.d.n{background:#fff;border-color:#e6e1d6;color:#bbb}
+.d.n small{color:#c62828}
+.d.auj{box-shadow:0 0 0 2px #c9a227 inset}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px;color:#555}
+.leg span{display:flex;align-items:center;gap:5px}
+.leg i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.go{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#f4f2ee 30%)}
+.go button{width:100%;max-width:560px;display:block;margin:0 auto;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;background:#c9a227;color:#111;font-family:inherit}
+.go button:disabled{background:#ddd;color:#999}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.ov.on{display:flex}
+.sh{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sh h3{margin:0 0 12px;font-size:19px;display:flex;justify-content:space-between;align-items:center}
+.sh h3 button{border:0;background:#eee;border-radius:50%;width:32px;height:32px;font-size:16px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{border:1.5px solid #ddd;background:#fff;border-radius:12px;padding:14px 8px;font-size:15px;font-weight:700;font-family:inherit;color:#222}
+.opts button.on{color:#fff}
+.opts button.on[data-m=non]{background:#111;border-color:#111}
+.opts button.on[data-m=j]{background:#2e7d32;border-color:#2e7d32}
+.opts button.on[data-m=p]{background:#1565c0;border-color:#1565c0}
+.opts button.on[data-m=a]{background:#f9a825;border-color:#f9a825;color:#222}
+.pl{display:flex;align-items:center;gap:8px;margin-top:10px}
+.pl input{flex:1;font-size:16px;padding:10px;border:1.5px solid #ddd;border-radius:10px;font-family:inherit}
+.pl button{border:0;background:#fdecea;color:#c62828;border-radius:10px;width:40px;height:42px;font-size:16px}
+.add{margin-top:10px;width:100%;border:1.5px dashed #c9a227;background:#fffbea;color:#8a6d0a;border-radius:12px;padding:11px;font-weight:700;font-size:14px;font-family:inherit}
+.rec{margin-top:14px;border:1.5px dashed #c9a227;border-radius:14px;padding:12px;background:#fffdf5}
+.rec .t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.sw{position:relative;width:50px;height:30px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#ccc;border-radius:30px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:#c9a227}
+.sw input:checked+span:before{transform:translateX(20px)}
+.ry{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ry button{border:1.5px solid #c9a227;background:#fff;border-radius:16px;padding:7px 11px;font-size:13px;font-weight:700;font-family:inherit;color:#6b5300}
+.ry button.on{background:#c9a227;color:#111}
+.ok{margin-top:16px;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;background:#111;color:#fff;font-family:inherit}
+.note{font-size:12px;color:#888;margin-top:8px}
+.fin{background:#fff;border-radius:20px;padding:22px;margin:auto 16px;max-width:420px;text-align:center}
+.fin b{font-size:18px}
+</style></head><body>
+<header><div class="ecole">Auto-école Jérémy Leblanc</div><h1>Mes disponibilités</h1></header>
+<main>
+  <div class="demo">🧪 <b>Maquette à tester</b> : rien n'est envoyé, ce n'est pas l'appli réelle. Touche les jours pour essayer.</div>
+  <div class="card">
+    <h2>Quand peux-tu conduire ?</h2>
+    <div class="muted">Touche un jour du calendrier pour indiquer tes dispos. Tu vois tes 4 prochaines semaines d'un coup.</div>
+    <div class="cal" id="cal"></div>
+    <div class="leg">
+      <span><i style="background:#2e7d32"></i>Toute la journée</span>
+      <span><i style="background:#1565c0"></i>Créneaux</span>
+      <span><i style="background:#f9a825"></i>Peut s'arranger</span>
+      <span><i style="background:#fff;border:1.5px solid #ddd"></i>Pas dispo</span>
+      <span>🔁 Récurrent</span>
+    </div>
+  </div>
+</main>
+<div class="go"><button id="env" onclick="envoyer()">Envoyer mes disponibilités</button></div>
+<div class="ov" id="ov" onclick="if(event.target===this)fermer()"><div class="sh" id="sh"></div></div>
+<script>
+var JN=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'], JC=['Lun','Mar','Mer','Jeu','Ven','Sam'];
+var MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+var FER={'12-25':'Noël','01-01':'Jour de l’an','05-01':'Fête du travail','05-08':'8 mai','07-14':'14 juillet','08-15':'Assomption','11-01':'Toussaint','11-11':'11 novembre'};
+var auj=new Date(); auj.setHours(0,0,0,0);
+var lun=new Date(auj); lun.setDate(lun.getDate()-((lun.getDay()+6)%7)); if (auj.getDay()===0) lun.setDate(lun.getDate()+7);
+var J=[]; // 24 jours
+for (var w=0; w<4; w++) for (var i=0;i<6;i++){ var d=new Date(lun); d.setDate(lun.getDate()+w*7+i);
+  var k=('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  J.push({d:d,w:w,i:i,passe:d<auj,fer:FER[k]||'',m:'',pl:[],rec:0,src:-1}); }
+function dispo(x){ // saisie directe ou récurrence d'un jour précédent (même jour de semaine)
+  if (x.m) return x;
+  for (var w=x.w-1; w>=0; w--){ var y=J[w*6+x.i]; if (y.m && y.rec){ return (x.w-w)%y.rec===0 ? {m:y.m,pl:y.pl,auto:1} : null; } if (y.m) return null; }
+  return null;
+}
+function hh(pl){ return pl.filter(function(p){return p[0]&&p[1];}).map(function(p){return p[0].replace(':','h').replace('h00','h')+'-'+p[1].replace(':','h').replace('h00','h');}).join(' ') }
+function rendre(){
+  var h=JC.map(function(c){return '<div class="jh">'+c+'</div>';}).join('');
+  J.forEach(function(x,n){
+    if (x.i===0) h+='<div class="wl">Semaine du '+x.d.getDate()+' '+MO[x.d.getMonth()]+'</div>';
+    var num=x.d.getDate(), lab='';
+    if (x.passe){ h+='<div class="d off">'+num+'</div>'; return; }
+    if (x.fer){ h+='<div class="d fer">'+num+'<small>'+x.fer+'</small></div>'; return; }
+    var D=dispo(x), c='', r='';
+    if (D){ c=D.m; lab={j:'Journée',a:'Arrange',non:'Pas dispo',p:hh(D.pl)||'Créneaux'}[D.m]; if (D.auto||x.rec) r='<span class="r">🔁</span>'; }
+    h+='<div class="d '+(c||'')+(+x.d===+auj?' auj':'')+'" onclick="ouvrir('+n+')">'+r+num+(lab?'<small>'+lab+'</small>':'')+'</div>';
+  });
+  document.getElementById('cal').innerHTML=h;
+  var nb=J.filter(function(x){ var D=!x.passe&&!x.fer&&dispo(x); return D&&D.m!=='non'; }).length;
+  var b=document.getElementById('env'); b.textContent=nb?'Envoyer mes disponibilités ('+nb+' jour'+(nb>1?'s':'')+')':'Envoyer mes disponibilités'; b.disabled=!nb;
+}
+var cur=-1, tmp=null;
+function ouvrir(n){
+  cur=n; var x=J[n], D=dispo(x);
+  tmp={m:D?D.m:'', pl:D&&D.pl?JSON.parse(JSON.stringify(D.pl)):[], rec:x.rec};
+  feuille();
+  document.getElementById('ov').classList.add('on');
+}
+function feuille(){
+  var x=J[cur], t=JN[x.i]+' '+x.d.getDate()+' '+MO[x.d.getMonth()];
+  var h='<h3>'+t+'<button onclick="fermer()">✕</button></h3><div class="opts">'+
+    [['non','Pas dispo'],['j','Toute la journée'],['p','Créneaux'],['a','Peut s’arranger']].map(function(o){
+      return '<button data-m="'+o[0]+'" class="'+(tmp.m===o[0]?'on':'')+'" onclick="choix(\''+o[0]+'\')">'+o[1]+'</button>'; }).join('')+'</div>';
+  if (tmp.m==='p'){
+    if (!tmp.pl.length) tmp.pl.push(['17:00','19:00']);
+    tmp.pl.forEach(function(p,k){ h+='<div class="pl"><input type="time" value="'+p[0]+'" onchange="tmp.pl['+k+'][0]=this.value"> à <input type="time" value="'+p[1]+'" onchange="tmp.pl['+k+'][1]=this.value"><button onclick="tmp.pl.splice('+k+',1);feuille()">✕</button></div>'; });
+    h+='<button class="add" onclick="tmp.pl.push([\'\',\'\']);feuille()">+ Ajouter un créneau</button>';
+  }
+  if (tmp.m){
+    h+='<div class="rec"><div class="t"><span>🔁 Pareil tous les '+JN[x.i].toLowerCase()+'s ?</span><label class="sw"><input type="checkbox" '+(tmp.rec?'checked':'')+' onchange="tmp.rec=this.checked?1:0;feuille()"><span></span></label></div>'+
+      (tmp.rec?'<div class="ry">'+[[1,'Chaque semaine'],[2,'1 semaine sur 2'],[3,'1 sur 3'],[4,'1 sur 4']].map(function(r){ return '<button class="'+(tmp.rec===r[0]?'on':'')+'" onclick="tmp.rec='+r[0]+';feuille()">'+r[1]+'</button>'; }).join('')+'</div>':'<div class="note">Active-le si c’est pareil chaque semaine : les jours suivants se rempliront tout seuls.</div>')+'</div>';
+  }
+  h+='<button class="ok" onclick="valider()">Valider</button>';
+  document.getElementById('sh').innerHTML=h;
+}
+function choix(m){ tmp.m=m; if (m!=='p') tmp.pl=[]; feuille(); }
+function valider(){ var x=J[cur]; x.m=tmp.m; x.pl=tmp.pl; x.rec=tmp.m?tmp.rec:0; fermer(); rendre(); }
+function fermer(){ document.getElementById('ov').classList.remove('on'); }
+function envoyer(){
+  document.getElementById('sh').innerHTML='';
+  var o=document.getElementById('ov'); o.classList.add('on');
+  o.innerHTML='<div class="fin"><div style="font-size:40px">✅</div><b>C’est envoyé !</b><p class="muted">(Dans la maquette, rien n’est vraiment envoyé.)<br>Dans l’appli, tes 4 semaines partiraient d’un seul coup.</p><button class="ok" onclick="location.reload()">Recommencer l’essai</button></div>';
+}
+rendre();
+</script>
+</body></html>
