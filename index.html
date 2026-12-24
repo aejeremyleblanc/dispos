@@ -157,10 +157,7 @@ function estAuto(cle){
   return autoJours(cle).some(function(J){ return J.mode && J.mode !== 'non'; });
 }
 function JS(){
-  if (!S.sj[S.sem]) {
-    S.sj[S.sem] = autoJours(S.sem);
-    if (S.sj[S.sem].some(function(J){ return J.mode && J.mode !== 'non'; })) { S.auto = S.auto || {}; S.auto[S.sem] = true; }
-  }
+  if (!S.sj[S.sem]) S.sj[S.sem] = C.jours.map(function(){ return { mode:'non', plages:[], man:false }; });
   return S.sj[S.sem];
 }
 function JS_old(){
@@ -210,64 +207,7 @@ function rendre(){
     '<div class="edt-w">⚠️ <b>Attention :</b> vérifie bien que chaque jour correspond à ton emploi du temps avant d’envoyer.</div>' +
     (S.edtMsg ? '<div class="edt-m">' + S.edtMsg + '</div>' : '') +
     '<div class="edt-r">Photo lue par l’IA de Google, non conservée par l’auto-école.</div></div>';
-  // Choix de la semaine, collé au-dessus des jours
-  var iS = Math.max(0, C.semaines.map(function(x){ return x.cle; }).indexOf(S.sem));
-  h += '<div class="card"><h2>Mes disponibilités</h2>' +
-    '<div class="wk"><button class="wk-a" ' + (iS === 0 ? 'disabled' : 'onclick="allerSem(' + (iS - 1) + ')"') + ' aria-label="Semaine précédente">‹</button>' +
-    '<div class="wk-c"><small>Semaine ' + (iS + 1) + ' sur ' + C.semaines.length + '</small><b>' + esc(C.semaines[iS].libelle.replace('Semaine du ', 'Du ')) + '</b>' +
-    (S.env[C.semaines[iS].cle] ? '<span class="wk-ok">✓ envoyée</span>' : (estAuto(C.semaines[iS].cle) ? '<span class="wk-ok" style="background:#e8f0fe;color:#0b3d91">🔁 déjà remplie</span>' : '')) + '</div>' +
-    '<button class="wk-a" ' + (iS === C.semaines.length - 1 ? 'disabled' : 'onclick="allerSem(' + (iS + 1) + ')"') + ' aria-label="Semaine suivante">›</button></div>' +
-    '<div class="wk-d">' + C.semaines.map(function(x, k){ return '<button class="' + (k === iS ? 'on' : '') + (S.env[x.cle] || estAuto(x.cle) ? ' ok' : '') + '" onclick="allerSem(' + k + ')">' + esc(x.dates[0]) + (S.env[x.cle] ? ' ✓' : (estAuto(x.cle) ? ' 🔁' : '')) + '</button>'; }).join('') + '</div>' +
-    '<div class="muted" style="margin:6px 0 4px">Remplis chaque semaine avec les flèches ‹ › (les jours 🔁 se recopient tout seuls).</div>' +
-    (estAuto(S.sem) ? '<div style="background:#e8f0fe;border:1px solid #1a73e8;color:#0b3d91;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.4">🔁 <b>Cette semaine est déjà remplie automatiquement</b> grâce à ta récurrence : tes moniteurs la voient déjà. <b>Rien à renvoyer</b>, sauf si tu veux changer quelque chose.</div>' : '');
-  var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0];
-  C.jours.forEach(function(j, i){
-    if (passeE(W.cle, i)) return;
-    var J = JS()[i];
-    var fer = W.feries.filter(function(f){ return f.i === i; })[0];
-    if (fer) {
-      h += '<div class="jour"><div class="t">' + j + ' ' + W.dates[i] + ' <small>– férié (' + esc(fer.nom) + ')</small></div><div class="muted">Pas de leçon ce jour-là.</div></div>';
-      return;
-    }
-    h += '<div class="jour"><div class="t">' + j + ' ' + W.dates[i] + (i === 0 ? ' <small>(exceptionnel)</small>' : '') + '</div><div class="seg">';
-    [['non','Pas dispo',''],['jour','Toute la journée','vert'],['plages','Créneaux',''],['arr','Peut s’arranger facilement','']].forEach(function(o){
-      h += '<button class="' + (J.mode === o[0] ? 'on ' + o[2] : '') + '" onclick="mode(' + i + ',&quot;' + o[0] + '&quot;)">' + o[1] + '</button>';
-    });
-    h += '</div>';
-    if (J.mode === 'plages') {
-      J.plages.forEach(function(p, k){
-        h += '<div class="plage"><input type="time" value="' + esc(p[0]) + '" onchange="heure(' + i + ',' + k + ',0,this.value)"><span>à</span>' +
-             '<input type="time" value="' + esc(p[1]) + '" onchange="heure(' + i + ',' + k + ',1,this.value)">' +
-             '<button class="x" onclick="suppr(' + i + ',' + k + ')">×</button></div>';
-      });
-      h += '<button class="ajout" onclick="ajout(' + i + ')">+ Ajouter un créneau</button>';
-    }
-    {
-      var nR = rythme(J), dispoJ = J.mode && J.mode !== 'non';
-      h += '<div class="rj2' + (J.rec ? ' on' : '') + '"><div class="rj2-h" onclick="setRec(' + i + ',' + (J.rec ? 0 : (nR || 1)) + ')">' +
-        '<span class="rj2-ic">🔁</span><div class="rj2-t"><b>' + (dispoJ ? 'Pareil' : 'Pas dispo') + ' tous les ' + j.toLowerCase() + 's ?</b>' +
-        '<small>' + (J.rec ? 'Activé : rempli tout seul les prochaines semaines' : 'Active-le si ça se répète, tu n’auras plus à le remplir') + '</small></div>' +
-        '<span class="sw' + (J.rec ? ' on' : '') + '"><span></span></span></div>' +
-        (J.rec ? '<div class="rj2-n">' + [[1,'Chaque semaine'],[2,'1 sur 2'],[3,'1 sur 3'],[4,'1 sur 4']].map(function(o){
-            return '<button class="' + (nR === o[0] ? 'on' : '') + '" onclick="setRec(' + i + ',' + o[0] + ')">' + o[1] + '</button>'; }).join('') + '</div>' +
-          '<div class="rj2-cal">' + [0,1,2,3,4,5].map(function(k){ var ok = k % nR === 0;
-            return '<span class="' + (ok ? 'ok' : '') + '"><i>' + (ok ? (dispoJ ? '✓' : '✕') : '–') + '</i>' + dateDans(W.cle, i, k) + '</span>'; }).join('') + '</div>' +
-          '<div class="rj2-i">✨ Tu ne reviens que si ça change</div>' : '') + '</div>';
-    }
-    if (J.mode && J.mode !== 'non') {
-      if (J.lieu || J.dep || J.fin || J.inf) {
-        h += '<div class="lieux"><div class="lieux-t">📍 Où te récupérer / te déposer ce jour-là ?</div>' +
-             '<label>🚗 Lieu de départ</label><input placeholder="ex : lycée, domicile, travail…" value="' + esc(J.dep || '') + '" oninput="JS()[' + i + '].dep=this.value">' +
-             '<label>🏁 Lieu de fin</label><input placeholder="ex : domicile, travail…" value="' + esc(J.fin || '') + '" oninput="JS()[' + i + '].fin=this.value">' +
-             '<label>ℹ️ Infos supplémentaires</label><input placeholder="facultatif" value="' + esc(J.inf || '') + '" oninput="JS()[' + i + '].inf=this.value"></div>';
-      } else {
-        h += '<button class="lieu-b" onclick="JS()[' + i + '].lieu=true;rendre()">📍 Ajouter un lieu de départ / de fin</button>';
-      }
-    }
-    h += '</div>';
-  });
-  h += '</div>';
-
+  h += calendrier();
   h += '<div class="card"><h2>Remarque</h2><textarea rows="3" placeholder="Facultatif" oninput="sv(&quot;rq&quot;,this.value)">' + esc(S.rq) + '</textarea></div>';
   document.getElementById('app').innerHTML = h;
 }
@@ -302,15 +242,16 @@ function appliquerEdt(r){
   var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0], J = JS(), n = 0;
   (r.jours || []).forEach(function(v, i){
     if (v === null || v === undefined || !J[i] || passeE(W.cle, i) || W.feries.some(function(f){ return f.i === i; })) return;
-    J[i].rec = travail ? 0 : true; delete J[i].sk; n++;
+    J[i].rec = travail ? 0 : 1; J[i].man = true; delete J[i].sk; n++;
     if (v === 'JOUR') { J[i].mode = 'jour'; J[i].plages = []; }
     else if (!v) { J[i].mode = 'non'; J[i].plages = []; }
     else { J[i].mode = 'plages'; J[i].plages = v.split(';').map(function(p){ return p.split('-'); }); }
   });
   S.edtMsg = n ? '✅ <b>C’est rempli' + (S.sem !== dejaSem || travail ? ' pour la ' + esc(W.libelle.toLowerCase()) : '') + ' !</b> ' +
       (travail ? 'Comme c’est un planning de travail, il ne compte que pour cette semaine : refais la photo quand tu as le planning suivant. ' : '') +
-      'Descends et <b>vérifie chaque jour</b>, corrige si besoin, puis appuie sur « Envoyer ».' + (r.remarque ? '<br>🔎 À vérifier : ' + esc(r.remarque) : '')
+      'Regarde le calendrier et <b>vérifie chaque jour</b> (touche un jour pour corriger), puis appuie sur « Envoyer ».' + (r.remarque ? '<br>🔎 À vérifier : ' + esc(r.remarque) : '')
     : '⚠️ Aucun jour n’a pu être lu : remplis tes dispos à la main.';
+  Object.keys(S.env).forEach(function(k){ if (k >= S.sem) delete S.env[k]; });
   rendre();
   try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
 }
@@ -327,43 +268,178 @@ function suppr(i, k){ modifie(); JS()[i].plages.splice(k, 1); if (!JS()[i].plage
 function heure(i, k, w, v){ modifie(); JS()[i].plages[k][w] = v; }
 function erreur(t){ var e = document.getElementById('err'); e.textContent = t; e.style.display = 'block'; window.scrollTo(0, 0); }
 
+// ===== Saisie en calendrier (4 semaines d'un coup) =====
+(function(){ var st = document.createElement('style'); st.textContent =
+  '.kcal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}' +
+  '.kjh{font-size:11px;font-weight:800;color:#999;text-align:center;text-transform:uppercase}' +
+  '.kwl{grid-column:1/-1;font-size:12px;font-weight:700;color:#8a6d0a;margin:8px 0 -2px;display:flex;justify-content:space-between}' +
+  '.kwl span{color:#2e7d32}' +
+  '.kd{position:relative;aspect-ratio:1/1.05;border-radius:12px;border:1.5px solid #e6e1d6;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;font-weight:700;cursor:pointer;padding:2px;user-select:none;-webkit-tap-highlight-color:transparent;color:#222}' +
+  '.kd small{font-size:9.5px;font-weight:700;line-height:1.1;text-align:center;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis}' +
+  '.kd .r{position:absolute;top:2px;right:4px;font-size:10px}' +
+  '.kd.off{background:#f1f1f1;color:#bbb;border-color:#eee;cursor:default}' +
+  '.kd.fer{background:#f1f1f1;color:#aaa;border-color:#eee;cursor:default}.kd.fer small{color:#b07}' +
+  '.kd.jour{background:#2e7d32;border-color:#2e7d32;color:#fff}.kd.plages{background:#1565c0;border-color:#1565c0;color:#fff}' +
+  '.kd.arr{background:#f9a825;border-color:#f9a825;color:#222}.kd.non small{color:#c62828}.kd.auj{box-shadow:0 0 0 2px #c9a227 inset}' +
+  '.kleg{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px;color:#555}.kleg span{display:flex;align-items:center;gap:5px}.kleg i{width:12px;height:12px;border-radius:4px;display:inline-block}' +
+  '.kov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}' +
+  '.ksh{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:kup .18s ease-out}' +
+  '@keyframes kup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}' +
+  '.ksh h3{margin:0 0 12px;font-size:19px;display:flex;justify-content:space-between;align-items:center}.ksh h3 button{border:0;background:#eee;border-radius:50%;width:32px;height:32px;font-size:16px}' +
+  '.kop{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kop button{border:1.5px solid #ddd;background:#fff;border-radius:12px;padding:14px 8px;font-size:15px;font-weight:700;font-family:inherit;color:#222}' +
+  '.kop button.on{color:#fff}.kop .on.non{background:#111;border-color:#111}.kop .on.jour{background:#2e7d32;border-color:#2e7d32}.kop .on.plages{background:#1565c0;border-color:#1565c0}.kop .on.arr{background:#f9a825;border-color:#f9a825;color:#222}' +
+  '.kpl{display:flex;align-items:center;gap:8px;margin-top:10px}.kpl input{flex:1;min-width:0;font-size:16px;padding:10px;border:1.5px solid #ddd;border-radius:10px;font-family:inherit;margin:0}.kpl button{border:0;background:#fdecea;color:#c62828;border-radius:10px;width:40px;height:42px;font-size:16px;flex:none}' +
+  '.kadd{margin-top:10px;width:100%;border:1.5px dashed #c9a227;background:#fffbea;color:#8a6d0a;border-radius:12px;padding:11px;font-weight:700;font-size:14px;font-family:inherit}' +
+  '.krec{margin-top:14px;border:1.5px dashed #c9a227;border-radius:14px;padding:12px;background:#fffdf5}.krec .t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:15px}' +
+  '.ksw{position:relative;width:50px;height:30px;flex:none;border-radius:30px;background:#ccc;border:0;transition:.2s}.ksw:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.ksw.on{background:#c9a227}.ksw.on:before{transform:translateX(20px)}' +
+  '.kry{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.kry button{border:1.5px solid #c9a227;background:#fff;border-radius:16px;padding:7px 11px;font-size:13px;font-weight:700;font-family:inherit;color:#6b5300}.kry button.on{background:#c9a227;color:#111}' +
+  '.klx{margin-top:12px}.klx input{margin-top:4px}.kok{margin-top:16px;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;background:#111;color:#fff;font-family:inherit}.knote{font-size:12px;color:#888;margin-top:8px}';
+  document.head.appendChild(st); })();
+var MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function dateJ(cle, i){ var p = String(cle).split('-'); return new Date(+p[0], p[1] - 1, +p[2] + i); }
+// Un jour « choisi à la main » (et pas seulement recopié par la récurrence)
+function isMan(J){ return !!J && (J.man === true || (J.man === undefined && !J.sk && ((J.mode && J.mode !== 'non') || !!J.rec))); }
+// Valeur d'un jour : saisie à la main, sinon reprise d'un jour précédent en récurrence
+function valJour(cle, i){
+  var J = S.sj[cle] && S.sj[cle][i];
+  if (isMan(J)) return { J: J, auto: false, n: rythme(J) };
+  var av = Object.keys(S.sj).filter(function(c){ return c < cle; }).sort().reverse();
+  for (var k = 0; k < av.length; k++) {
+    var P = S.sj[av[k]][i];
+    if (!isMan(P)) continue;
+    var n = rythme(P);
+    if (!n && (P.mode || 'non') === 'non') continue; // « Pas dispo » ponctuel : la récurrence d'avant continue
+    if (!n) return null;
+    return ecartS(av[k], cle) % n === 0 ? { J: P, auto: true, n: n } : { J: { mode:'non', plages:[] }, auto: true, n: n, saut: true };
+  }
+  return null;
+}
+function hhJ(pl){ return (pl || []).filter(function(p){ return p[0] && p[1]; }).map(function(p){ return p[0].replace(':', 'h').replace('h00', 'h') + '-' + p[1].replace(':', 'h').replace('h00', 'h'); }).join(' '); }
+function calendrier(){
+  var auj = new Date(); auj.setHours(0, 0, 0, 0);
+  var h = '<div class="card"><h2>Quand peux-tu conduire ?</h2><div class="muted">Touche un jour du calendrier pour indiquer tes dispos. Tu vois tes ' + C.semaines.length + ' prochaines semaines d’un coup.</div><div class="kcal">' +
+    ['Lun','Mar','Mer','Jeu','Ven','Sam'].map(function(c){ return '<div class="kjh">' + c + '</div>'; }).join('');
+  C.semaines.forEach(function(W, w){
+    var d0 = dateJ(W.cle, 0);
+    h += '<div class="kwl">Semaine du ' + d0.getDate() + ' ' + MOIS[d0.getMonth()] + (S.env[W.cle] ? '<span>✓ envoyée</span>' : '') + '</div>';
+    C.jours.forEach(function(j, i){
+      var d = dateJ(W.cle, i), num = d.getDate();
+      if (passeE(W.cle, i)) { h += '<div class="kd off">' + num + '</div>'; return; }
+      var fer = W.feries.filter(function(f){ return f.i === i; })[0];
+      if (fer) { h += '<div class="kd fer">' + num + '<small>' + esc(fer.nom) + '</small></div>'; return; }
+      var v = valJour(W.cle, i), cl = '', lab = '', r = '';
+      if (v && !v.saut) { cl = v.J.mode || 'non'; lab = { jour:'Journée', arr:'Arrange', non:'Pas dispo', plages: hhJ(v.J.plages) || 'Créneaux' }[cl]; }
+      if (v && (v.auto || v.n)) r = '<span class="r">🔁</span>';
+      h += '<div class="kd ' + cl + (+d === +auj ? ' auj' : '') + '" onclick="ouvrirJ(&quot;' + W.cle + '&quot;,' + i + ')">' + r + num + (lab ? '<small>' + esc(lab) + '</small>' : '') + '</div>';
+    });
+  });
+  h += '</div><div class="kleg"><span><i style="background:#2e7d32"></i>Toute la journée</span><span><i style="background:#1565c0"></i>Créneaux</span><span><i style="background:#f9a825"></i>Peut s’arranger</span><span><i style="background:#fff;border:1.5px solid #ddd"></i>Pas dispo</span><span>🔁 Récurrent</span></div></div>';
+  return h;
+}
+var KJ = null; // jour en cours de modification
+function ouvrirJ(cle, i){
+  var v = valJour(cle, i), J = v && !v.saut ? v.J : { mode:'', plages:[] };
+  KJ = { cle: cle, i: i, mode: J.mode || '', plages: JSON.parse(JSON.stringify(J.plages || [])), rec: v && !v.auto ? (v.n || 0) : 0,
+    dep: J.dep || '', fin: J.fin || '', inf: J.inf || '', lieu: !!(J.dep || J.fin || J.inf), auto: !!(v && v.auto) };
+  feuilleJ();
+}
+function feuilleJ(){
+  var x = KJ, d = dateJ(x.cle, x.i), nomJ = C.jours[x.i];
+  var h = '<div class="ksh"><h3>' + nomJ + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()] + '<button onclick="fermerJ()">✕</button></h3>' +
+    (x.auto ? '<div class="knote" style="margin:-6px 0 10px">🔁 Rempli automatiquement par ta récurrence. Tu peux le changer pour ce jour-là.</div>' : '') +
+    (x.i === 0 ? '<div class="knote" style="margin:-6px 0 10px">Le lundi, les leçons sont exceptionnelles.</div>' : '') +
+    '<div class="kop">' + [['non','Pas dispo'],['jour','Toute la journée'],['plages','Créneaux'],['arr','Peut s’arranger']].map(function(o){
+      return '<button class="' + o[0] + (x.mode === o[0] ? ' on' : '') + '" onclick="KJ.mode=&quot;' + o[0] + '&quot;;if(KJ.mode===&quot;plages&quot;&&!KJ.plages.length)KJ.plages.push([&quot;&quot;,&quot;&quot;]);feuilleJ()">' + o[1] + '</button>'; }).join('') + '</div>';
+  if (x.mode === 'plages') {
+    x.plages.forEach(function(p, k){ h += '<div class="kpl"><input type="time" value="' + esc(p[0]) + '" onchange="KJ.plages[' + k + '][0]=this.value"><span>à</span><input type="time" value="' + esc(p[1]) + '" onchange="KJ.plages[' + k + '][1]=this.value"><button onclick="KJ.plages.splice(' + k + ',1);feuilleJ()">✕</button></div>'; });
+    h += '<button class="kadd" onclick="KJ.plages.push([&quot;&quot;,&quot;&quot;]);feuilleJ()">+ Ajouter un créneau</button>';
+  }
+  if (x.mode) {
+    var dispo = x.mode !== 'non';
+    h += '<div class="krec"><div class="t"><span>🔁 ' + (dispo ? 'Pareil' : 'Pas dispo') + ' tous les ' + nomJ.toLowerCase() + 's ?</span><button class="ksw' + (x.rec ? ' on' : '') + '" onclick="KJ.rec=KJ.rec?0:1;feuilleJ()" aria-label="Récurrence"></button></div>' +
+      (x.rec ? '<div class="kry">' + [[1,'Chaque semaine'],[2,'1 semaine sur 2'],[3,'1 sur 3'],[4,'1 sur 4']].map(function(r){ return '<button class="' + (x.rec === r[0] ? 'on' : '') + '" onclick="KJ.rec=' + r[0] + ';feuilleJ()">' + r[1] + '</button>'; }).join('') + '</div><div class="knote">✨ Les prochains ' + nomJ.toLowerCase() + 's se remplissent tout seuls : tu ne reviens que si ça change.</div>'
+        : '<div class="knote">Active-le si c’est pareil chaque semaine : tu n’auras plus à le remplir.</div>') + '</div>';
+    if (dispo) {
+      h += x.lieu ? '<div class="klx"><div class="lieux-t">📍 Où te récupérer / te déposer ce jour-là ?</div>' +
+          '<label>🚗 Lieu de départ</label><input placeholder="ex : lycée, domicile, travail…" value="' + esc(x.dep) + '" oninput="KJ.dep=this.value">' +
+          '<label>🏁 Lieu de fin</label><input placeholder="ex : domicile, travail…" value="' + esc(x.fin) + '" oninput="KJ.fin=this.value">' +
+          '<label>ℹ️ Infos supplémentaires</label><input placeholder="facultatif" value="' + esc(x.inf) + '" oninput="KJ.inf=this.value"></div>'
+        : '<button class="lieu-b" style="margin-top:12px" onclick="KJ.lieu=true;feuilleJ()">📍 Ajouter un lieu de départ / de fin</button>';
+    }
+  }
+  h += '<button class="kok" onclick="validerJ()">Valider</button></div>';
+  var o = document.getElementById('kov');
+  if (!o) { o = document.createElement('div'); o.id = 'kov'; o.className = 'kov'; o.onclick = function(e){ if (e.target === o) fermerJ(); }; document.body.appendChild(o); }
+  o.innerHTML = h;
+}
+function fermerJ(){ var o = document.getElementById('kov'); if (o) o.remove(); KJ = null; }
+function validerJ(){
+  var x = KJ; if (!x.mode) return fermerJ();
+  if (x.mode === 'plages') {
+    var ok = x.plages.filter(function(p){ return p[0] && p[1]; });
+    if (!ok.length) return alert('Indique l’heure de début et de fin.');
+    if (ok.some(function(p){ return p[1] <= p[0]; })) return alert('L’heure de fin doit être après l’heure de début.');
+    x.plages = ok;
+  }
+  if (!S.sj[x.cle]) S.sj[x.cle] = C.jours.map(function(){ return { mode:'non', plages:[], man:false }; });
+  S.sj[x.cle][x.i] = { mode: x.mode, plages: x.mode === 'plages' ? x.plages : [], rec: x.rec || 0, man: true,
+    lieu: x.lieu, dep: x.lieu ? x.dep : '', fin: x.lieu ? x.fin : '', inf: x.lieu ? x.inf : '' };
+  Object.keys(S.env).forEach(function(k){ if (k >= x.cle) delete S.env[k]; });
+  try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
+  fermerJ(); rendre();
+}
+// Semaines à envoyer : celles où l'élève a choisi au moins un jour à la main (les jours recopiés par la récurrence y sont ajoutés)
+function semainesAEnvoyer(){
+  var L = [];
+  C.semaines.forEach(function(W){
+    var man = false, jours = [], recurJ = [], lieux = [];
+    C.jours.forEach(function(j, i){
+      var bloque = passeE(W.cle, i) || W.feries.some(function(f){ return f.i === i; });
+      var v = bloque ? null : valJour(W.cle, i);
+      if (v && !v.auto) man = true;
+      var J = v && !v.saut ? v.J : null, val = '';
+      if (J && J.mode === 'jour') val = 'JOUR'; else if (J && J.mode === 'arr') val = 'ARR';
+      else if (J && J.mode === 'plages') val = (J.plages || []).filter(function(p){ return p[0] && p[1]; }).sort(function(a, b){ return a[0] < b[0] ? -1 : 1; }).map(function(p){ return p[0] + '-' + p[1]; }).join(';');
+      jours.push(val);
+      recurJ.push(v && (val || !v.auto) ? (v.n || 0) : 0);
+      lieux.push(val && J ? [J.dep || '', J.fin || '', J.inf || ''] : ['', '', '']);
+    });
+    if (man && !S.env[W.cle] && jours.length) L.push({ W: W, jours: jours, recurJ: recurJ, lieux: lieux });
+  });
+  return L;
+}
+
 function envoyer(){
   if (!S.nom.trim() || !S.commune.trim()) return erreur('Remplis ton nom et ta commune.');
-  var jours = [], pb = '';
-  var W = C.semaines.filter(function(s){ return s.cle === S.sem; })[0] || C.semaines[0];
-  JS().forEach(function(J, i){
-    if (passeE(W.cle, i) || W.feries.some(function(f){ return f.i === i; })) { jours.push(''); return; }
-    if (J.mode === 'jour') { jours.push('JOUR'); return; }
-    if (J.mode === 'arr') { jours.push('ARR'); return; }
-    if (J.mode !== 'plages') { jours.push(''); return; }
-    var ok = J.plages.filter(function(p){ return p[0] && p[1]; });
-    ok.forEach(function(p){ if (p[1] <= p[0]) pb = C.jours[i] + ' : l’heure de fin doit être après l’heure de début.'; });
-    if (!ok.length) pb = C.jours[i] + ' : indique l’heure de début et de fin.';
-    ok.sort(function(a, b){ return a[0] < b[0] ? -1 : 1; });
-    jours.push(ok.map(function(p){ return p[0] + '-' + p[1]; }).join(';'));
-  });
-  if (pb) return erreur(pb);
-  if (!jours.some(function(j){ return j; })) return erreur('Indique au moins une disponibilité.');
-  var b = document.getElementById('btn'); b.disabled = true; b.textContent = 'Envoi…';
-  var d = { nom:S.nom, email:S.email, commune:S.commune, etab:S.etab, etabNom:S.etabNom, ba:S.ba, semaine:S.sem, rq:S.rq, jours:jours,
-    recurJ: JS().map(function(J, i){ return jours[i] ? rythme(J) : 0; }), regime:S.regime,
-    lieux: JS().map(function(J, i){ return jours[i] ? [J.dep || '', J.fin || '', J.inf || ''] : ['', '', '']; }) };
+  var L = semainesAEnvoyer();
+  if (!L.length) return erreur(C.semaines.some(function(W){ return S.env[W.cle]; }) ? 'Tes dispos sont déjà envoyées 👍 Touche un jour pour les modifier.' : 'Touche un jour du calendrier pour indiquer tes dispos.');
+  if (!L.some(function(x){ return x.jours.some(Boolean); }) && !confirm('Tu n’as indiqué aucune dispo (que des « Pas dispo »). Envoyer quand même ?')) return;
+  var b = document.getElementById('btn'); b.disabled = true;
   try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
-  google.script.run.withSuccessHandler(function(r){
-    var sem = C.semaines.filter(function(s){ return s.cle === S.sem; })[0].libelle;
-    S.env[S.sem] = true; try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
+  var faits = [], mon = '';
+  var suivant = function(k){
+    if (k >= L.length) return fini();
+    b.textContent = 'Envoi… (' + (k + 1) + '/' + L.length + ')';
+    var x = L[k], d = { nom:S.nom, email:S.email, commune:S.commune, etab:S.etab, etabNom:S.etabNom, ba:S.ba, semaine:x.W.cle, rq:S.rq, jours:x.jours, recurJ:x.recurJ, regime:S.regime, lieux:x.lieux };
+    google.script.run.withSuccessHandler(function(r){
+      S.env[x.W.cle] = true; faits.push(x.W.libelle); if (r && r.moniteur) mon = r.moniteur;
+      try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
+      suivant(k + 1);
+    }).withFailureHandler(function(e){
+      b.disabled = false; b.textContent = 'Envoyer mes disponibilités'; rendre(); erreur((e.message || 'Erreur, réessaie.') + (faits.length ? ' (déjà envoyé : ' + faits.join(', ') + ')' : ''));
+    }).enregistrer(d);
+  };
+  var fini = function(){
     document.getElementById('go').style.display = 'none';
     document.getElementById('app').innerHTML = '<div class="card ok"><div class="big">✅</div><h2>C’est envoyé, merci !</h2>' +
-      '<p>' + esc(sem) + '</p>' + (r.moniteur ? '<p>Ton moniteur : <b>' + esc(r.moniteur) + '</b></p>' : '') +
-      (d.recurJ.some(Boolean) ? '<p class="muted">↻ Repris automatiquement : ' + C.jours.map(function(x, i){ return d.recurJ[i] ? x + (d.recurJ[i] > 1 ? ' (1 sem. sur ' + d.recurJ[i] + ')' : '') : ''; }).filter(Boolean).join(', ') + '</p>' : '') +
-      (function(){ var k = C.semaines.map(function(x){ return x.cle; }).indexOf(S.sem) + 1;
-        return k < C.semaines.length ? '<button class="edt-b" style="margin-top:12px" onclick="allerSem(' + k + ')">Remplir la semaine suivante ›</button>' : ''; })() +
-      '<button class="ajout" onclick="location.reload()">Revenir au début</button></div>';
+      '<p>' + faits.map(esc).join('<br>') + '</p>' + (mon ? '<p>Ton moniteur : <b>' + esc(mon) + '</b></p>' : '') +
+      '<p class="muted">🔁 Les jours en récurrence se rempliront tout seuls les prochaines semaines.</p>' +
+      '<button class="ajout" onclick="location.reload()">Revenir au calendrier</button></div>';
     popupCR();
-  }).withFailureHandler(function(e){
-    b.disabled = false; b.textContent = 'Envoyer mes disponibilités'; erreur(e.message || 'Erreur, réessaie.');
-  }).enregistrer(d);
+  };
+  suivant(0);
 }
+
 // Bulle WhatsApp pour contacter l'auto-école
 (function(){
   var w = document.createElement('a'); w.className = 'wa'; w.target = '_blank'; w.rel = 'noopener'; w.setAttribute('aria-label', 'Nous écrire sur WhatsApp');
