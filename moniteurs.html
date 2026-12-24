@@ -246,7 +246,16 @@ function vu(){ VU = Date.now(); try { localStorage.setItem('ajl_vu', VU); } catc
 var VUA = 0, MES = {};
 try { VUA = +localStorage.getItem('ajl_vua') || 0; if (!VUA) { VUA = Date.now(); localStorage.setItem('ajl_vua', VUA); } MES = JSON.parse(localStorage.getItem('ajl_mes') || '{}'); } catch (e) { VUA = Date.now(); }
 function mien(nom){ MES[nom] = Date.now(); try { localStorage.setItem('ajl_mes', JSON.stringify(MES)); } catch (e) {} return nom; }
-function vuA(){ VUA = Date.now(); try { localStorage.setItem('ajl_vua', VUA); } catch (e) {} rendre(); }
+function vuA(){ VUA = Date.now(); try { localStorage.setItem('ajl_vua', VUA); } catch (e) {} V.f = 'Tous'; rendre(); }
+function panneauAtr(){
+  var L = attrRecentes();
+  if (!L.length) return '<div class="vide">✅ Rien de nouveau.</div>';
+  var hm = function(t){ var d = new Date(t); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' à ' + ('0' + d.getHours()).slice(-2) + 'h' + ('0' + d.getMinutes()).slice(-2); };
+  return L.map(function(a){
+    return '<div class="at" style="border-left-color:' + (D.couleurs[a.moniteur] || '#1565c0') + '"><div class="at-n"><b>' + esc(a.nom) + '</b> → <b style="color:' + (D.couleurs[a.moniteur] || '#1565c0') + '">' + esc(a.moniteur) + '</b></div>' +
+      '<div class="at-i">Attribué le ' + hm(a.t) + ' · <button class="lien" onclick="fiche(&quot;' + esc(a.nom) + '&quot;)">Voir ses dispos</button></div></div>';
+  }).join('') + '<div class="at-s" style="margin-top:4px"><button class="at-p" style="border-style:solid;background:#e3f2fd;color:#0d47a1;border-color:#1565c0" onclick="vuA()">✓ Tout vu</button></div>';
+}
 function attrRecentes(){
   var M = {};
   (D.attributions || []).forEach(function(a){ if (a.t > VUA && !(MES[a.nom] && Math.abs(MES[a.nom] - a.t) < 300000)) M[a.nom] = a; });
@@ -331,8 +340,6 @@ function rendre(){
   var bVu = D.horsLigne ? '' : '<button onclick="vu()">✓ Vu</button>', bans = '';
   if (NV.length) bans += '<div class="nv"><div class="t">🔔 <b>' + NV.length + ' élève' + (NV.length > 1 ? 's ont' : ' a') + ' rempli ses dispos</b> depuis ta dernière visite (à attribuer) : ' + NV.map(esc).join(', ') + '</div>' + bVu + '</div>';
   if (NAk.length) bans += '<div class="nv nv-a"><div class="t">✅ <b>' + NAk.length + ' élève' + (NAk.length > 1 ? 's déjà attribués ont' : ' déjà attribué a') + ' mis ses dispos</b> : ' + NAk.map(function(n){ return esc(n) + ' → <b>' + esc(NA[n]) + '</b>'; }).join(', ') + '</div>' + (NV.length ? '' : bVu) + '</div>';
-  var AR = attrRecentes();
-  if (AR.length && D.admin) bans += '<div class="nv nv-c"><div class="t">📌 <b>' + AR.length + ' élève' + (AR.length > 1 ? 's attribués' : ' attribué') + '</b> : ' + AR.map(function(a){ var d = new Date(a.t); return esc(a.nom) + ' → <b>' + esc(a.moniteur) + '</b> <span style="opacity:.8;font-size:12px">(' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + 'h' + ('0' + d.getMinutes()).slice(-2) + ')</span>'; }).join(', ') + '</div>' + (D.horsLigne ? '' : '<button onclick="vuA()">✓ Vu</button>') + '</div>';
   if (bans) h = h.replace('<div class="chips">', function(){ return bans + '<div class="chips">'; });
   D.semaines.forEach(function(s, i){ if (passe(i, 5)) return; h += '<button class="chip' + (V.s === i ? ' on' : '') + '" onclick="V.s=' + i + ';rendre()">' + esc(s.replace('Semaine du ', '')) + (D.lignes.some(function(l){ return l.s === i && nouveau(l); }) ? '<span class="pt-nv"></span>' : '') + '</button>'; });
   h += '</div>';
@@ -341,7 +348,7 @@ function rendre(){
     var puce = function(m, c){ return '<button class="chip' + (V.f === m ? ' on' : '') + '" onclick="V.f=&quot;' + m + '&quot;;rendre()">' +
         (c ? '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + c + ';margin-right:5px"></span>' : '') + esc(m) + (m === 'À attribuer' && AT ? '<span class="n" style="background:#ff6d00;color:#fff">' + AT + '</span>' : '') + '</button>'; };
     h += '<div class="chips wrap">' + ['Tous'].concat(D.moniteurs.filter(function(m){ return m !== 'À attribuer'; })).map(function(m){ return puce(m, D.couleurs[m]); }).join('') + '</div>';
-    h += '<div class="chips wrap filt"><span class="fl">Voir aussi :</span>' + puce('À attribuer', '#ff6d00') + puce('Boîte auto', '#cc0000') + (nbRel() ? '<button class="chip' + (V.f === 'REL' ? ' on' : '') + '" onclick="V.f=&quot;REL&quot;;rendre()">📣 À relancer <span class="n" style="background:#ff6d00;color:#fff">' + nbRel() + '</span></button>' : '') + (enReg().length ? '<button class="chip' + (V.f === 'REG' ? ' on' : '') + '" onclick="V.f=&quot;REG&quot;;rendre()">💶 Attente règlement <span class="n" style="background:#d32f2f;color:#fff">' + enReg().length + '</span></button>' : '') + (doublons().length ? '<button class="chip' + (V.f === 'DBL' ? ' on' : '') + '" onclick="V.f=&quot;DBL&quot;;rendre()">👥 Doublons <span class="n" style="background:#e65100;color:#fff">' + doublons().length + '</span></button>' : '') + (aacTous().length ? '<button class="chip' + (V.f === 'AAC' ? ' on' : '') + '" onclick="V.f=&quot;AAC&quot;;rendre()">🚗 AAC' + (aacARappeler().length ? ' <span class="n" style="background:#d93025;color:#fff">⚠️ ' + aacARappeler().length + '</span>' : '') + '</button>' : '') + (enAttente().length ? '<button class="chip' + (V.f === ATT ? ' on' : '') + '" onclick="V.f=ATT;rendre()">⏸ En attente <span class="n" style="background:#607d8b;color:#fff">' + enAttente().length + '</span></button>' : '') + '</div>';
+    h += '<div class="chips wrap filt"><span class="fl">Voir aussi :</span>' + puce('À attribuer', '#ff6d00') + puce('Boîte auto', '#cc0000') + (attrRecentes().length ? '<button class="chip' + (V.f === 'ATR' ? ' on' : '') + '" onclick="V.f=&quot;ATR&quot;;rendre()">📌 Attribués <span class="n" style="background:#1565c0;color:#fff">' + attrRecentes().length + '</span></button>' : '') + (nbRel() ? '<button class="chip' + (V.f === 'REL' ? ' on' : '') + '" onclick="V.f=&quot;REL&quot;;rendre()">📣 À relancer <span class="n" style="background:#ff6d00;color:#fff">' + nbRel() + '</span></button>' : '') + (enReg().length ? '<button class="chip' + (V.f === 'REG' ? ' on' : '') + '" onclick="V.f=&quot;REG&quot;;rendre()">💶 Attente règlement <span class="n" style="background:#d32f2f;color:#fff">' + enReg().length + '</span></button>' : '') + (doublons().length ? '<button class="chip' + (V.f === 'DBL' ? ' on' : '') + '" onclick="V.f=&quot;DBL&quot;;rendre()">👥 Doublons <span class="n" style="background:#e65100;color:#fff">' + doublons().length + '</span></button>' : '') + (aacTous().length ? '<button class="chip' + (V.f === 'AAC' ? ' on' : '') + '" onclick="V.f=&quot;AAC&quot;;rendre()">🚗 AAC' + (aacARappeler().length ? ' <span class="n" style="background:#d93025;color:#fff">⚠️ ' + aacARappeler().length + '</span>' : '') + '</button>' : '') + (enAttente().length ? '<button class="chip' + (V.f === ATT ? ' on' : '') + '" onclick="V.f=ATT;rendre()">⏸ En attente <span class="n" style="background:#607d8b;color:#fff">' + enAttente().length + '</span></button>' : '') + '</div>';
   }
   h += '<div class="chips">';
   var FER = (D.feries && D.feries[V.s]) || [], DAT = (D.dates && D.dates[V.s]) || [];
@@ -365,6 +372,7 @@ function rendre(){
   if (D.admin) h += '<div class="top" style="margin:0 4px 8px"><span class="ctrl-i" style="margin:0">' + '👆 Touche un élève pour l’attribuer ou le modifier' + '</span><span><button class="lien" style="font-weight:700" onclick="chercher()">🔍 Élève</button> <button class="lien" style="font-weight:700" onclick="editer()">＋ Saisir</button></span></div>';
   if (V.f === 'À attribuer' && D.admin) { document.getElementById('app').innerHTML = h + panneauAT(); return; }
   if (V.f === ATT && D.admin) { document.getElementById('app').innerHTML = h + panneauAtt(); return; }
+  if (V.f === 'ATR' && D.admin) { document.getElementById('app').innerHTML = h + panneauAtr(); return; }
   if (V.f === 'REG' && D.admin) { document.getElementById('app').innerHTML = h + panneauReg(); return; }
   if (V.f === 'REL' && D.admin) { document.getElementById('app').innerHTML = h + panneauRel(); return; }
   if (V.f === 'DBL' && D.admin) { document.getElementById('app').innerHTML = h + panneauDbl(); return; }
