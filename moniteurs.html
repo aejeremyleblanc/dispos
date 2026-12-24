@@ -123,6 +123,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .aac-d{width:auto!important;display:inline-block!important;margin:0 4px!important;font:inherit;font-size:13px;padding:3px 6px;border:1px solid #bbb;border-radius:8px;margin:0 2px}.db-e{background:#fafafa;border:1px solid #eee;border-radius:10px;padding:8px 10px;margin-top:8px}.db-e small{display:block;color:#666;font-size:12px;margin-top:2px}
 .db-k{border-style:solid!important;background:#fff3e0!important;color:#7a4300!important;border-color:#e65100!important}
 .relbox{background:#fff;border-radius:14px;padding:4px 12px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.rvp{background:#fff;border-radius:14px;padding:10px 12px;margin:0 0 12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.rvp summary{cursor:pointer;font-weight:700;font-size:14px}.rvp .at{box-shadow:none;border:1px solid #eee;margin-top:8px}
 .cs{margin-top:8px}.cs-l{font-size:12px;font-weight:700;color:#666;margin:8px 0 4px}.cs-c{display:flex;flex-wrap:wrap;gap:6px}
 .cs-c button{border:1.5px solid var(--c);background:#fff;color:#222;border-radius:16px;padding:6px 10px;font-size:13px;font-family:inherit;cursor:pointer}
 .cs-c button.on{background:var(--c);color:#fff;font-weight:700}
@@ -346,9 +347,9 @@ function rendre(){
   if (D.admin) {
     var AT = aAttribuer().length;
     var puce = function(m, c){ return '<button class="chip' + (V.f === m ? ' on' : '') + '" onclick="V.f=&quot;' + m + '&quot;;rendre()">' +
-        (c ? '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + c + ';margin-right:5px"></span>' : '') + esc(m) + (m === 'À attribuer' && AT ? '<span class="n" style="background:#ff6d00;color:#fff">' + AT + '</span>' : '') + '</button>'; };
+        (c ? '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + c + ';margin-right:5px"></span>' : '') + esc(m) + (m === 'À attribuer' && AT ? '<span class="n" style="background:#ff6d00;color:#fff">' + AT + '</span>' : '') + (aacARappeler().some(function(r){ return r.moniteur === m; }) ? '<span class="n" style="background:#d93025;color:#fff">🚗</span>' : '') + '</button>'; };
     h += '<div class="chips wrap">' + ['Tous'].concat(D.moniteurs.filter(function(m){ return m !== 'À attribuer'; })).map(function(m){ return puce(m, D.couleurs[m]); }).join('') + '</div>';
-    h += '<div class="chips wrap filt"><span class="fl">Voir aussi :</span>' + puce('À attribuer', '#ff6d00') + '<button class="chip' + (V.f === 'ATR' ? ' on' : '') + '" onclick="V.f=&quot;ATR&quot;;rendre()">📌 Attribués' + (attrRecentes().length ? ' <span class="n" style="background:#1565c0;color:#fff">' + attrRecentes().length + '</span>' : '') + '</button>' + (nbRel() ? '<button class="chip' + (V.f === 'REL' ? ' on' : '') + '" onclick="V.f=&quot;REL&quot;;rendre()">📣 À relancer <span class="n" style="background:#ff6d00;color:#fff">' + nbRel() + '</span></button>' : '') + (aacTous().length ? '<button class="chip' + (V.f === 'AAC' ? ' on' : '') + '" onclick="V.f=&quot;AAC&quot;;rendre()">🚗 RVP 1' + (aacARappeler().length ? ' <span class="n" style="background:#d93025;color:#fff">⚠️ ' + aacARappeler().length + '</span>' : '') + '</button>' : '') + puce('Boîte auto', '#cc0000') + (enReg().length ? '<button class="chip' + (V.f === 'REG' ? ' on' : '') + '" onclick="V.f=&quot;REG&quot;;rendre()">💶 Attente règlement <span class="n" style="background:#d32f2f;color:#fff">' + enReg().length + '</span></button>' : '') + (doublons().length ? '<button class="chip' + (V.f === 'DBL' ? ' on' : '') + '" onclick="V.f=&quot;DBL&quot;;rendre()">👥 Doublons <span class="n" style="background:#e65100;color:#fff">' + doublons().length + '</span></button>' : '') + (enAttente().length ? '<button class="chip' + (V.f === ATT ? ' on' : '') + '" onclick="V.f=ATT;rendre()">⏸ En attente <span class="n" style="background:#607d8b;color:#fff">' + enAttente().length + '</span></button>' : '') + '</div>';
+    h += '<div class="chips wrap filt"><span class="fl">Voir aussi :</span>' + puce('À attribuer', '#ff6d00') + '<button class="chip' + (V.f === 'ATR' ? ' on' : '') + '" onclick="V.f=&quot;ATR&quot;;rendre()">📌 Attribués' + (attrRecentes().length ? ' <span class="n" style="background:#1565c0;color:#fff">' + attrRecentes().length + '</span>' : '') + '</button>' + (nbRel() ? '<button class="chip' + (V.f === 'REL' ? ' on' : '') + '" onclick="V.f=&quot;REL&quot;;rendre()">📣 À relancer <span class="n" style="background:#ff6d00;color:#fff">' + nbRel() + '</span></button>' : '') + puce('Boîte auto', '#cc0000') + (enReg().length ? '<button class="chip' + (V.f === 'REG' ? ' on' : '') + '" onclick="V.f=&quot;REG&quot;;rendre()">💶 Attente règlement <span class="n" style="background:#d32f2f;color:#fff">' + enReg().length + '</span></button>' : '') + (doublons().length ? '<button class="chip' + (V.f === 'DBL' ? ' on' : '') + '" onclick="V.f=&quot;DBL&quot;;rendre()">👥 Doublons <span class="n" style="background:#e65100;color:#fff">' + doublons().length + '</span></button>' : '') + (enAttente().length ? '<button class="chip' + (V.f === ATT ? ' on' : '') + '" onclick="V.f=ATT;rendre()">⏸ En attente <span class="n" style="background:#607d8b;color:#fff">' + enAttente().length + '</span></button>' : '') + '</div>';
   }
   h += '<div class="chips">';
   var FER = (D.feries && D.feries[V.s]) || [], DAT = (D.dates && D.dates[V.s]) || [];
@@ -372,6 +373,7 @@ function rendre(){
   if (D.admin) h += '<div class="top" style="margin:0 4px 8px"><span class="ctrl-i" style="margin:0">' + '👆 Touche un élève pour l’attribuer ou le modifier' + '</span><span><button class="lien" style="font-weight:700" onclick="chercher()">🔍 Élève</button> <button class="lien" style="font-weight:700" onclick="editer()">＋ Saisir</button></span></div>';
   if (V.f === 'À attribuer' && D.admin) { document.getElementById('app').innerHTML = h + panneauAT(); return; }
   if (V.f === ATT && D.admin) { document.getElementById('app').innerHTML = h + panneauAtt(); return; }
+  if (D.admin && D.moniteurs.indexOf(V.f) >= 0 && V.f !== 'À attribuer') h += blocRVP(V.f);
   if (V.f === 'ATR' && D.admin) { document.getElementById('app').innerHTML = h + panneauAtr(); return; }
   if (V.f === 'REG' && D.admin) { document.getElementById('app').innerHTML = h + panneauReg(); return; }
   if (V.f === 'REL' && D.admin) { document.getElementById('app').innerHTML = h + panneauRel(); return; }
@@ -744,6 +746,20 @@ function pasDbl(b, i){
   google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(e){ alert(e.message); charger(true); }).ignorerDoublon(CODE, x.cle);
 }
 function aacTous(){ return (D.retires || []).filter(function(r){ return /Parti en AAC/.test(r.statut); }); }
+// Bloc « RVP 1 » affiché seulement dans la vue du moniteur attitré
+function blocRVP(m){
+  var auj = new Date(); auj.setHours(0, 0, 0, 0);
+  var L = aacTous().filter(function(r){ return r.moniteur === m; }).map(function(r){ var d = plus6m(r.date); return { r: r, d: d, ok: !!(d && d <= auj) }; })
+    .sort(function(a, b){ return (b.ok - a.ok) || ((a.d || 0) - (b.d || 0)); });
+  if (!L.length) return '';
+  var n = L.filter(function(x){ return x.ok; }).length;
+  return '<details class="rvp"' + (n ? ' open' : '') + '><summary>🚗 RVP 1 – ' + L.length + ' élève' + (L.length > 1 ? 's' : '') + ' en AAC' + (n ? ' · <b style="color:#d93025">⚠️ ' + n + ' à recontacter</b>' : '') + '</summary>' +
+    L.map(function(x){ var r = x.r;
+      return '<div class="at" style="border-left-color:' + (x.ok ? '#d93025' : '#1a73e8') + (x.ok ? ';background:#fdecea' : '') + '"><div class="at-n"><b>' + esc(r.nom) + '</b>' + (x.ok ? ' <span class="tag" style="background:#d93025;color:#fff">⚠️ 6 mois atteints</span>' : '') + '</div>' +
+        '<div class="at-i">Parti en AAC le <input type="date" class="aac-d" value="' + esc(r.date) + '" onchange="dateAAC(this,&quot;' + esc(r.nom) + '&quot;)"></div>' +
+        '<div class="at-i">' + (x.ok ? '<b style="color:#d93025">📲 Envoyer le lien des dispos pour le RVP en voiture</b>' : '⏳ 6 mois le ' + (x.d ? ('0' + x.d.getDate()).slice(-2) + '/' + ('0' + (x.d.getMonth() + 1)).slice(-2) + '/' + x.d.getFullYear() : '?')) + '</div></div>';
+    }).join('') + '</details>';
+}
 function panneauAAC(){
   var auj = new Date(); auj.setHours(0, 0, 0, 0);
   var L = aacTous().map(function(r){ var d = plus6m(r.date); return { r: r, d: d, ok: !!(d && d <= auj) }; })
