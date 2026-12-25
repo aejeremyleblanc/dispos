@@ -357,7 +357,7 @@ function feuilleJ(){
   if (x.mode) {
     var dispo = x.mode !== 'non';
     h += '<div class="krec"><div class="t"><span>🔁 ' + (dispo ? 'Pareil' : 'Pas dispo') + ' tous les ' + nomJ.toLowerCase() + 's ?</span><button class="ksw' + (x.rec ? ' on' : '') + '" onclick="KJ.rec=KJ.rec?0:1;feuilleJ()" aria-label="Récurrence"></button></div>' +
-      (x.rec ? '<div class="kry">' + [[1,'Chaque semaine'],[2,'1 semaine sur 2'],[3,'1 sur 3'],[4,'1 sur 4']].map(function(r){ return '<button class="' + (x.rec === r[0] ? 'on' : '') + '" onclick="KJ.rec=' + r[0] + ';feuilleJ()">' + r[1] + '</button>'; }).join('') + '</div><div class="knote">✨ Les prochains ' + nomJ.toLowerCase() + 's se remplissent tout seuls : tu ne reviens que si ça change.</div>'
+      (x.rec ? '<div class="kry">' + [[1,'Chaque semaine'],[2,'1 semaine sur 2'],[3,'1 sur 3'],[4,'1 sur 4']].map(function(r){ return '<button class="' + (x.rec === r[0] ? 'on' : '') + '" onclick="KJ.rec=' + r[0] + ';feuilleJ()">' + r[1] + '</button>'; }).join('') + '</div><div class="knote">✨ Tous les ' + nomJ.toLowerCase() + 's se remplissent tout seuls (aussi ceux d’avant encore vides) : tu ne reviens que si ça change.</div>'
         : '<div class="knote">Active-le si c’est pareil chaque semaine : tu n’auras plus à le remplir.</div>') + '</div>';
     if (dispo) {
       h += x.lieu ? '<div class="klx"><div class="lieux-t">📍 Où te récupérer / te déposer ce jour-là ?</div>' +
@@ -385,6 +385,14 @@ function validerJ(){
   S.sj[x.cle][x.i] = { mode: x.mode, plages: x.mode === 'plages' ? x.plages : [], rec: x.rec || 0, man: true,
     lieu: x.lieu, dep: x.lieu ? x.dep : '', fin: x.lieu ? x.fin : '', inf: x.lieu ? x.inf : '' };
   Object.keys(S.env).forEach(function(k){ if (k >= x.cle) delete S.env[k]; });
+  // Récurrence : on remplit aussi les mêmes jours des semaines d'avant encore vides (à partir de la semaine en cours)
+  if (x.rec && x.mode !== 'non') C.semaines.forEach(function(W){
+    if (W.cle >= x.cle || ecartS(W.cle, x.cle) % x.rec !== 0 || passeE(W.cle, x.i) || W.feries.some(function(f){ return f.i === x.i; })) return;
+    if (valJour(W.cle, x.i)) return;
+    if (!S.sj[W.cle]) S.sj[W.cle] = C.jours.map(function(){ return { mode:'non', plages:[], man:false }; });
+    S.sj[W.cle][x.i] = JSON.parse(JSON.stringify(S.sj[x.cle][x.i]));
+    delete S.env[W.cle];
+  });
   try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
   fermerJ(); rendre();
 }
