@@ -110,7 +110,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .chips.wrap{flex-wrap:wrap;overflow:visible}
 .aide{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#555;margin:-4px 4px 10px}
 .leg{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px 10px}
-.plans{display:flex;gap:6px;margin:0 2px 10px}.plans button{flex:1;border:2px solid var(--c);background:#fff;color:#222;border-radius:12px;padding:9px 4px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;line-height:1.2}.plans button.on{background:var(--c);color:#fff}.plans button b{display:block;font-size:16px}
+.plans{display:flex;gap:6px;margin:0 2px 10px}.plans button{flex:1;min-width:0;border:2px solid var(--c);background:#fff;color:#222;border-radius:12px;padding:8px 2px;font-size:11.5px;font-weight:700;font-family:inherit;cursor:pointer;line-height:1.2}.plans button.on{background:var(--c);color:#fff}.plans button b{display:block;font-size:16px}
 tr.vid td.sn{opacity:.75}tr.vid td.sn:after{content:' 📣';font-size:11px}tr.vid td{background:#fafafa}
 .leg button{display:flex;align-items:center;gap:2px;border:1px solid #e3e0d6;background:#fff;border-radius:16px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit;color:#333}
 .leg button b{margin-left:3px;color:#777}.leg button.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset;font-weight:700}
@@ -126,6 +126,7 @@ tr.vid td.sn{opacity:.75}tr.vid td.sn:after{content:' 📣';font-size:11px}tr.vi
 .db-k{border-style:solid!important;background:#fff3e0!important;color:#7a4300!important;border-color:#e65100!important}
 .relbox{background:#fff;border-radius:14px;padding:4px 12px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .rvp{background:#fff;border-radius:14px;padding:10px 12px;margin:0 0 12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.rvp summary{cursor:pointer;font-weight:700;font-size:14px}.rvp .at{box-shadow:none;border:1px solid #eee;margin-top:8px}
+.hpv{font-size:11px;font-weight:700;color:#7b1fa2;background:#f3e5f5;border-radius:6px;padding:1px 4px;white-space:nowrap}
 .cs{margin-top:8px}.cs-l{font-size:12px;font-weight:700;color:#666;margin:8px 0 4px}.cs-c{display:flex;flex-wrap:wrap;gap:6px}
 .cs-c button{border:1.5px solid var(--c);background:#fff;color:#222;border-radius:16px;padding:6px 10px;font-size:13px;font-family:inherit;cursor:pointer}
 .cs-c button.on{background:var(--c);color:#fff;font-weight:700}
@@ -326,15 +327,26 @@ var ATT = 'En attente';
 var REG = 'En attente de règlement';
 function hors(l){ return l.statut === ATT; } // hors planning : « En attente » (pas concerné)
 function stOf(l){ return l.statut || 'À évaluer'; }
-var PLANS = ['À évaluer', 'En attente de règlement', 'À commencer'];
+var PLANS = ['À évaluer', 'Évalué', 'En attente de règlement', 'À commencer'];
 // Pastille des onglets de statut : élèves attribués (par quelqu'un d'autre) depuis la dernière ouverture de l'onglet sur cet appareil
 function vuSt(st){ try { return +localStorage.getItem('ajl_vus_' + st) || 0; } catch (e) { return 0; } }
 function nouvSt(st){
   var lim = vuSt(st) || (Date.now() - 2 * 86400000), stN = {}, M = {};
   D.lignes.concat(D.sansDispo || []).forEach(function(l){ stN[l.nom] = stOf(l); });
   (D.attributions || []).forEach(function(a){ if (a.t > lim && stN[a.nom] === st && !(MES[a.nom] && Math.abs(MES[a.nom] - a.t) < 300000)) M[a.nom] = 1; });
+  if (st === 'Évalué') (D.evals || []).forEach(function(e){ var n = nomEv(e.nom); if (e.t > lim && n && stN[n] === st) M[n] = 1; });
   return Object.keys(M).length;
 }
+// Heures prévues (onglet « Évalué ») : D.evals = [{nom, h, t}]
+function nomEv(n){ var k = sansAcc(n), r = ''; D.lignes.concat(D.sansDispo || []).some(function(l){ if (sansAcc(l.nom) === k) { r = l.nom; return true; } }); return r; }
+function heuresDe(nom){ var k = sansAcc(nom), h = ''; (D.evals || []).forEach(function(e){ if (sansAcc(e.nom) === k && e.h !== '') h = e.h; }); return h; }
+function demanderHeures(nom){
+  var h = heuresDe(nom), v = prompt('Combien d’heures de conduite prévues pour ' + nom + ' ?', h === '' ? '' : String(h));
+  if (v === null) return;
+  v = v.trim();
+  google.script.run.withSuccessHandler(function(){ charger(true); }).withFailureHandler(function(e){ alert(e.message); }).changerHeures(CODE, nom, v);
+}
+function apresStatut(nom, st){ if (st === 'Évalué') setTimeout(function(){ demanderHeures(nom); }, 50); }
 function allerSt(st){ V.st = st; V.f = (V.f === 'À attribuer' || D.moniteurs.indexOf(V.f) >= 0 || V.f === 'Boîte auto') ? V.f : 'Tous'; try { localStorage.setItem('ajl_vus_' + st, Date.now()); } catch (e) {} rendre(); }
 function okF(l){ if (hors(l)) return false; return V.f === 'Tous' || (V.f === 'Boîte auto' ? !!l.ba : l.moniteur === V.f || sec(l, V.f)); }
 // Élève vu par un moniteur secondaire (pas son moniteur attitré)
@@ -435,7 +447,7 @@ function rendre(){
       h += '<div class="titre-sec"><span class="pt" style="background:' + (D.couleurs[m] || '#999') + '"></span>' + esc(m) + ' – ' + L.length + ' élève' + (L.length > 1 ? 's' : '') + (L.filter(function(l){ return l.vide; }).length ? ' <span style="font-weight:600;color:#c62828;font-size:12px">· ' + L.filter(function(l){ return l.vide; }).length + ' sans dispo (à relancer)</span>' : '') + '</div><div class="sem"><table><tr><th class="n"></th>' +
         JV.map(function(k){ return '<th>' + JC[k] + '<br>' + (DAT[k] || '').slice(0, 2) + '</th>'; }).join('') + '</tr>';
       L.forEach(function(l){
-        h += '<tr class="' + (nouveau(l) ? 'nouv' : '') + (l.vide ? ' vid' : '') + '" onclick="V.open=(V.open===&quot;' + esc(l.nom) + '&quot;?&quot;&quot;:&quot;' + esc(l.nom) + '&quot;);rendre()"><td class="sn' + (l.ba ? ' ba' : '') + (sec(l, m) ? ' secn' : '') + '" style="box-shadow:inset 5px 0 0 ' + ((D.couleursStatut || {})[l.statut || 'À évaluer'] || '#9e9e9e') + '"><span class="pt" style="background:' + ((D.couleursStatut || {})[l.statut || 'À évaluer'] || '#9e9e9e') + '"></span>' + (sec(l, m) ? '<span class="b2m" title="Moniteur attitré : ' + esc(l.moniteur) + '" style="background:' + (D.couleurs[l.moniteur] || '#999') + '">' + esc(l.moniteur.charAt(0)) + '</span>' : '') + (NVM[m] && NVM[m][l.nom] ? '<span class="tag" style="background:#1565c0;color:#fff;margin-right:4px">🆕</span>' : '') + esc(l.nom) + '</td>' +
+        h += '<tr class="' + (nouveau(l) ? 'nouv' : '') + (l.vide ? ' vid' : '') + '" onclick="V.open=(V.open===&quot;' + esc(l.nom) + '&quot;?&quot;&quot;:&quot;' + esc(l.nom) + '&quot;);rendre()"><td class="sn' + (l.ba ? ' ba' : '') + (sec(l, m) ? ' secn' : '') + '" style="box-shadow:inset 5px 0 0 ' + ((D.couleursStatut || {})[l.statut || 'À évaluer'] || '#9e9e9e') + '"><span class="pt" style="background:' + ((D.couleursStatut || {})[l.statut || 'À évaluer'] || '#9e9e9e') + '"></span>' + (sec(l, m) ? '<span class="b2m" title="Moniteur attitré : ' + esc(l.moniteur) + '" style="background:' + (D.couleurs[l.moniteur] || '#999') + '">' + esc(l.moniteur.charAt(0)) + '</span>' : '') + (NVM[m] && NVM[m][l.nom] ? '<span class="tag" style="background:#1565c0;color:#fff;margin-right:4px">🆕</span>' : '') + esc(l.nom) + (heuresDe(l.nom) !== '' ? ' <span class="hpv">⏱' + heuresDe(l.nom) + 'h</span>' : '') + '</td>' +
           JV.map(function(k){
             var v = l.jours[k];
             if (FER.some(function(x){ return x.i === k; })) return '<td class="sf">férié</td>';
@@ -445,7 +457,7 @@ function rendre(){
             return '<td class="sp">' + v.split(';').map(function(p){ return p.split('-').map(function(t){ return hh(mn(t)); }).join('-'); }).join('<br>') + '</td>';
           }).join('') + '</tr>';
         if (V.open === l.nom) h += '<tr><td colspan="' + (JV.length + 1) + '" class="sdet">' + esc(l.commune) + (l.etab ? ' · ' + esc(l.etab) : '') + (l.regime ? ' · ' + esc(l.regime) : '') +
-          '<br>Statut : <b>' + esc(l.statut) + '</b>' + (sec(l, m) ? '<br><span class="b2" style="margin:0 4px 0 0">2e</span>Tu es son 2e moniteur – moniteur attitré : <b>' + esc(l.moniteur) + '</b>' : '') + (l.rq ? '<br><i>« ' + esc(l.rq) + ' »</i>' : '') + ctrl(l) + '</td></tr>';
+          '<br>Statut : <b>' + esc(stOf(l)) + '</b> · ⏱ Heures prévues : <b>' + (heuresDe(l.nom) !== '' ? heuresDe(l.nom) + ' h' : '—') + '</b> <button class="lien" onclick="event.stopPropagation();demanderHeures(&quot;' + esc(l.nom) + '&quot;)">✏️</button>' + (sec(l, m) ? '<br><span class="b2" style="margin:0 4px 0 0">2e</span>Tu es son 2e moniteur – moniteur attitré : <b>' + esc(l.moniteur) + '</b>' : '') + (l.rq ? '<br><i>« ' + esc(l.rq) + ' »</i>' : '') + ctrl(l) + '</td></tr>';
       });
       h += '</table></div>';
     });
@@ -585,7 +597,7 @@ function fiche(nom){
   var tous = D.lignes.filter(function(x){ return x.nom === nom; }), x0 = tous[0] || (D.sansDispo || []).filter(function(x){ return x.nom === nom; })[0] || { nom: nom };
   var h = '<div class="ov" onclick="if(event.target===this)fermerE()"><div class="mod"><div class="top"><b>📅 ' + esc(nom) + '</b><button class="lien" onclick="fermerE()">✕ Fermer</button></div>';
   h += '<div class="info" style="margin:4px 0 10px">' + [x0.commune, x0.etab, x0.statut, x0.moniteur].filter(Boolean).map(esc).join(' · ') + '</div>';
-  if (D.admin && x0.moniteur) h += '<div style="margin:0 0 12px">' + choixSt(x0) + choixMon(x0) + '</div>';
+  if (D.admin && x0.moniteur) h += '<div style="margin:0 0 12px">' + choixSt(x0) + choixMon(x0) + '<div class="cs-l">⏱ Heures prévues : <b style="color:#222">' + (heuresDe(x0.nom) !== '' ? heuresDe(x0.nom) + ' h' : '—') + '</b> <button class="lien" onclick="demanderHeures(&quot;' + esc(x0.nom) + '&quot;)">✏️ Modifier</button></div></div>';
   h += '<div class="sem"><table><tr><th class="n">Semaine</th>' + JC.map(function(j){ return '<th>' + j + '</th>'; }).join('') + '</tr>';
   D.semaines.forEach(function(lib, s){
     if (passe(s, 5)) return;
@@ -679,8 +691,9 @@ function validerE(){
 function changerSt(sel, nom){
   if (!sel.value) return;
   sel.disabled = true;
-  google.script.run.withSuccessHandler(charger).withFailureHandler(function(e){ alert(e.message); sel.disabled = false; })
-    .changerStatut(CODE, nom, sel.value);
+  var st = sel.value;
+  google.script.run.withSuccessHandler(function(r){ charger(r); apresStatut(nom, st); }).withFailureHandler(function(e){ alert(e.message); sel.disabled = false; })
+    .changerStatut(CODE, nom, st);
 }
 // ---- Élèves à relancer : aucune dispo (saisie ou récurrente) sur aucune des semaines affichées ----
 function aRelancer(){
@@ -885,6 +898,7 @@ function stChip(b, nom, st){
     D.lignes.concat(D.sansDispo || []).forEach(function(x){ if (x.nom === nom) x.statut = st; });
     box.querySelectorAll('button').forEach(function(x){ x.disabled = false; });
     if (!occupe()) rendre();
+    apresStatut(nom, st);
   }).withFailureHandler(function(e){ alert(e.message); box.querySelectorAll('button').forEach(function(x){ x.disabled = false; }); }).changerStatut(CODE, nom, st);
 }
 // Moniteur en pastilles dans la fiche élève
@@ -909,7 +923,7 @@ function ctrlStatut(l){
 }
 function statutAT(el, nom, st){
   el.disabled = true;
-  google.script.run.withSuccessHandler(function(){ charger(true); }).withFailureHandler(function(e){ alert(e.message); el.disabled = false; }).changerStatut(CODE, nom, st);
+  google.script.run.withSuccessHandler(function(){ charger(true); apresStatut(nom, st); }).withFailureHandler(function(e){ alert(e.message); el.disabled = false; }).changerStatut(CODE, nom, st);
 }
 function enReg(){
   var M = {}; D.lignes.concat(D.sansDispo || []).forEach(function(l){ if (l.statut === REG && !M[l.nom]) M[l.nom] = l; });
