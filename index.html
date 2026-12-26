@@ -195,8 +195,8 @@ function rendre(){
   h += '<label>Ta formation</label><div class="seg seg2">';
   [['Non','Voiture – manuelle'],['Oui','Voiture – boîte auto'],['Moto','Moto']].forEach(function(o){ h += '<button class="' + (S.ba === o[0] ? 'on' : '') + '" onclick="S.ba=&quot;' + o[0] + '&quot;;rendre()">' + o[1] + '</button>'; });
   h += '</div>';
-  h += '<label>Au lycée, tu es… (facultatif)</label><div class="seg">';
-  ['Demi-pensionnaire','Interne'].forEach(function(v){ h += '<button class="' + (S.regime === v ? 'on' : '') + '" onclick="S.regime=(S.regime===&quot;' + v + '&quot;?&quot;&quot;:&quot;' + v + '&quot;);rendre()">' + v + '</button>'; });
+  h += '<label>Au lycée, tu es… <b style="color:#c62828">*</b></label><div class="seg">';
+  ['Demi-pensionnaire','Interne','Externe / pas au lycée'].forEach(function(v){ h += '<button class="' + (S.regime === v ? 'on' : '') + '" onclick="S.regime=(S.regime===&quot;' + v + '&quot;?&quot;&quot;:&quot;' + v + '&quot;);rendre()">' + v + '</button>'; });
   h += '</div></div>';
 
   h += '<div class="edt">' +
@@ -419,6 +419,7 @@ function semainesAEnvoyer(){
 
 function envoyer(){
   if (!S.nom.trim() || !S.commune.trim()) return erreur('Remplis ton nom et ta commune.');
+  if (!S.regime) return erreur('Indique si tu es demi-pensionnaire, interne ou externe (en haut, dans « Moi »).');
   var L = semainesAEnvoyer();
   if (!L.length) return erreur(C.semaines.some(function(W){ return S.env[W.cle]; }) ? 'Tes dispos sont déjà envoyées 👍 Touche un jour pour les modifier.' : 'Touche un jour du calendrier pour indiquer tes dispos.');
   if (!L.some(function(x){ return x.jours.some(Boolean); }) && !confirm('Tu n’as indiqué aucune dispo (que des « Pas dispo »). Envoyer quand même ?')) return;
