@@ -414,7 +414,8 @@ function semainesAEnvoyer(){
       recurJ.push(v && (val || !v.auto) ? (v.n || 0) : 0);
       lieux.push(val && J ? [J.dep || '', J.fin || '', J.inf || ''] : ['', '', '']);
     });
-    if (man && !S.env[W.cle] && jours.length) L.push({ W: W, jours: jours, recurJ: recurJ, lieux: lieux });
+    // une semaine sans aucune dispo (que des « Pas dispo ») n'est pas envoyée : le serveur la refuserait
+    if (man && !S.env[W.cle] && jours.some(Boolean)) L.push({ W: W, jours: jours, recurJ: recurJ, lieux: lieux });
   });
   return L;
 }
@@ -424,7 +425,6 @@ function envoyer(){
   if (!S.regime) return erreur('Indique si tu es demi-pensionnaire, interne ou externe (en haut, dans « Moi »).');
   var L = semainesAEnvoyer();
   if (!L.length) return erreur(C.semaines.some(function(W){ return S.env[W.cle]; }) ? 'Tes dispos sont déjà envoyées 👍 Touche un jour pour les modifier.' : 'Touche un jour du calendrier pour indiquer tes dispos.');
-  if (!L.some(function(x){ return x.jours.some(Boolean); }) && !confirm('Tu n’as indiqué aucune dispo (que des « Pas dispo »). Envoyer quand même ?')) return;
   var b = document.getElementById('btn'); b.disabled = true;
   try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
   var faits = [], mon = '';
