@@ -319,7 +319,7 @@ function valJour(cle, i){
 function hhJ(pl){ return (pl || []).filter(function(p){ return p[0] && p[1]; }).map(function(p){ return p[0].replace(':', 'h').replace('h00', 'h') + '-' + p[1].replace(':', 'h').replace('h00', 'h'); }).join(' '); }
 function calendrier(){
   var auj = new Date(); auj.setHours(0, 0, 0, 0);
-  var h = '<div class="card"><h2>Quand peux-tu conduire ?</h2><div class="muted">Touche un jour du calendrier pour indiquer tes dispos. Tu vois tes ' + C.semaines.length + ' prochaines semaines d’un coup.</div><div class="kcal">' +
+  var h = '<div class="card"><h2>Quand peux-tu conduire ?</h2><div class="muted">Touche un jour du calendrier pour indiquer tes dispos. Tu vois tes ' + C.semaines.length + ' prochaines semaines d’un coup.</div><div style="margin-top:8px;padding:8px 10px;background:#fff8e1;border:1px solid #c9a227;border-radius:10px;font-size:13px;font-weight:600;color:#5d4500">💡 Pas besoin de tout remplir : envoie une semaine, tu pourras ajouter les autres plus tard.</div><div class="kcal">' +
     ['Lun','Mar','Mer','Jeu','Ven','Sam'].map(function(c){ return '<div class="kjh">' + c + '</div>'; }).join('');
   C.semaines.forEach(function(W, w){
     var d0 = dateJ(W.cle, 0);
