@@ -131,6 +131,7 @@ tr.vid td.sn{opacity:.75}tr.vid td.sn:after{content:' 📣';font-size:11px}tr.vi
 .rvp{background:#fff;border-radius:14px;padding:10px 12px;margin:0 0 12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.rvp summary{cursor:pointer;font-weight:700;font-size:14px}.rvp .at{box-shadow:none;border:1px solid #eee;margin-top:8px}
 .hpv{font-size:11px;font-weight:700;color:#7b1fa2;background:#f3e5f5;border-radius:6px;padding:1px 4px;white-space:nowrap}
 .exb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;padding:8px 10px;background:#fff8e1;border:1.5px solid #c9a227;border-radius:12px;font-size:13px;font-weight:700;color:#6b5300}.exb span{flex:1 1 100%}.exb button{flex:1;border:0;border-radius:10px;padding:9px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer}.exb .ok{background:#2e7d32;color:#fff}.exb .ko{background:#c62828;color:#fff}
+.stsel{display:flex;align-items:center;gap:8px;margin:2px 2px 10px}.stsel .stl{font-size:13px;color:#777}.stsel select{flex:1;min-width:0;font-size:15px;font-weight:700;font-family:inherit;padding:9px 10px 9px 14px;border:2px solid #111;border-radius:12px;background:#fff;color:#222}.stsel .n{white-space:nowrap;border-radius:10px;padding:2px 7px;font-size:12px;font-weight:700}
 .exd{font-size:11px;font-weight:800;color:#6b5300;background:#fff3c4;border:1px solid #c9a227;border-radius:6px;padding:0 4px;white-space:nowrap}
 .cs{margin-top:8px}.cs-l{font-size:12px;font-weight:700;color:#666;margin:8px 0 4px}.cs-c{display:flex;flex-wrap:wrap;gap:6px}
 .cs-c button{border:1.5px solid var(--c);background:#fff;color:#222;border-radius:16px;padding:6px 10px;font-size:13px;font-family:inherit;cursor:pointer}
@@ -398,9 +399,15 @@ function rendre(){
     h += '<div class="chips wrap">' + ['Tous'].concat(D.moniteurs.filter(function(m){ return m !== 'À attribuer'; })).map(function(m){ return puce(m, D.couleurs[m]); }).join('') + '</div>';
     var VA = (enRepassage().length ? '<button class="chip' + (V.f === 'REP' ? ' on' : '') + '" onclick="V.f=&quot;REP&quot;;rendre()">⏳ Attente repassage <span class="n" style="background:#c9a227;color:#111">' + enRepassage().length + '</span></button>' : '') + (doublons().length ? '<button class="chip' + (V.f === 'DBL' ? ' on' : '') + '" onclick="V.f=&quot;DBL&quot;;rendre()">👥 Doublons <span class="n" style="background:#e65100;color:#fff">' + doublons().length + '</span></button>' : '') + (enAttente().length ? '<button class="chip' + (V.f === ATT ? ' on' : '') + '" onclick="V.f=ATT;rendre()">⏸ En attente <span class="n" style="background:#607d8b;color:#fff">' + enAttente().length + '</span></button>' : '');
     if (VA) h += '<div class="chips wrap filt"><span class="fl">Voir aussi :</span>' + VA + '</div>';
-    h += '<div style="margin:2px 6px 4px;font-size:13px;color:#777">Statut :</div><div class="plans">' + PLANS.map(function(st){ var c = D.couleursStatut[st] || '#999', nb = nouvSt(st);
-      var n = {}; D.lignes.concat(D.sansDispo || []).forEach(function(l){ if (!hors(l) && stOf(l) === st && l.moniteur !== 'À attribuer') n[l.nom] = 1; });
-      return '<button class="' + (V.st === st ? 'on' : '') + '" style="--c:' + c + '" onclick="allerSt(&quot;' + esc(st) + '&quot;)">' + esc(st) + ' <b>' + Object.keys(n).length + '</b>' + (nb && V.st !== st ? '<span class="n" style="background:#1565c0;color:#fff">🆕 ' + nb + '</span>' : '') + '</button>'; }).join('') + '</div>';
+    // Statut : un seul menu déroulant (au lieu des onglets)
+    var cpt = {}, totNv = 0;
+    D.lignes.concat(D.sansDispo || []).forEach(function(l){ if (!hors(l) && l.moniteur !== 'À attribuer') { cpt[stOf(l)] = cpt[stOf(l)] || {}; cpt[stOf(l)][l.nom] = 1; } });
+    var nbSt = function(st){ return Object.keys(cpt[st] || {}).length; };
+    var tot = PLANS.reduce(function(a, st){ return a + nbSt(st); }, 0);
+    var opts = '<option value=""' + (!V.st ? ' selected' : '') + '>Tous les statuts (' + tot + ')</option>' + PLANS.map(function(st){ var nb = nouvSt(st); if (V.st !== st) totNv += nb;
+      return '<option value="' + esc(st) + '"' + (V.st === st ? ' selected' : '') + '>' + (st === 'Prépa examen' ? '🎓 ' : '● ') + esc(st) + ' (' + nbSt(st) + ')' + (nb && V.st !== st ? ' 🆕 ' + nb : '') + '</option>'; }).join('');
+    var cSt = V.st ? (D.couleursStatut[V.st] || '#999') : '#111';
+    h += '<div class="stsel"><span class="stl">Statut</span><select style="border-color:' + cSt + ';box-shadow:inset 6px 0 0 ' + cSt + '" onchange="allerSt(this.value)">' + opts + '</select>' + (totNv ? '<span class="n" style="background:#1565c0;color:#fff">🆕 ' + totNv + '</span>' : '') + '</div>';
   }
   h += '<div class="chips">';
   var FER = (D.feries && D.feries[V.s]) || [], DAT = (D.dates && D.dates[V.s]) || [];
