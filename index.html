@@ -191,7 +191,7 @@ function sv(k, v){ S[k] = v; }
 
 function rendre(){
   var h = '<div class="err" id="err"></div>';
-  h += '<button class="vid" onclick="voirVideo()"><span class="vp">▶</span><span><b>Comment remplir ?</b><br>Regarde la vidéo (1 min 45)</span></button>';
+  h += '<button class="vid" onclick="voirVideo()"><span class="vp">▶</span><span><b>Comment remplir ?</b><br>Regarde la vidéo (2 min)</span></button>';
   h += '<div style="background:#111;color:#ffe08a;border-left:5px solid #c9a227;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:15px;line-height:1.4">' +
        '📝 <b>Pas encore le code ?</b> Remplis quand même : c’est aussi pour ton <b>évaluation de départ</b>.</div>';
   var mq = S.mqVu ? manque() : [], rouge = function(k){ return mq.indexOf(k) >= 0 ? ' class="mq"' : ''; };
