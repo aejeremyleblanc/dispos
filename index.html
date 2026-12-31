@@ -102,6 +102,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .go button{display:block;width:100%;max-width:612px;margin:0 auto;padding:16px;border:0;border-radius:14px;background:#c9a227;color:#111;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
 .go button:disabled{opacity:.8}
 .go button.st-rien{background:#111;color:#ffe08a;font-size:15px}.go button.st-mq,.go button.st-err{background:#c62828;color:#fff;font-size:15px}.go button.st-cours{background:#555;color:#fff}
+.vid{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;background:#c9a227;color:#111;font-family:inherit;font-size:16px;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(201,162,39,.45);animation:vpul 2.2s ease-in-out infinite}.vid b{font-size:19px}.vid .vp{flex:none;width:50px;height:50px;border-radius:50%;background:#111;color:#ffe08a;display:flex;align-items:center;justify-content:center;font-size:22px;padding-left:4px}
+@keyframes vpul{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.vov{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;padding:14px}.vbx{position:relative;width:100%;max-width:420px}.vbx video{width:100%;max-height:86vh;border-radius:14px;background:#000;display:block}.vx{position:absolute;top:-12px;right:-6px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:18px;font-weight:800;z-index:2}
 .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#2e7d32;color:#fff;font-weight:800;padding:10px 18px;border-radius:20px;z-index:99;transition:opacity .4s;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 input.mq{border:2px solid #c62828!important;background:#fff5f5}.seg.mqs button{border-color:#c62828}.mqm{background:#ffebee;color:#b71c1c;font-weight:700;font-size:14px;border-radius:10px;padding:8px 10px;margin:6px 0 4px}
 .err{background:#fdecea;color:#a33;padding:12px;border-radius:10px;margin-bottom:12px;display:none}
@@ -188,6 +191,7 @@ function sv(k, v){ S[k] = v; }
 
 function rendre(){
   var h = '<div class="err" id="err"></div>';
+  h += '<button class="vid" onclick="voirVideo()"><span class="vp">▶</span><span><b>Comment remplir ?</b><br>Regarde la vidéo (45 s)</span></button>';
   h += '<div style="background:#111;color:#fff;border-left:5px solid #c9a227;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:15px;line-height:1.4">' +
        '<b style="color:#c9a227">🚗 Plus tu donnes de dispos, plus tu conduis souvent !</b><br>' +
        'Un changement ? Mets à jour ici, même à la dernière minute, ou préviens ton moniteur.' +
@@ -424,6 +428,13 @@ function semainesAEnvoyer(){
 }
 
 // ====== ENREGISTREMENT AUTOMATIQUE : chaque jour validé part tout seul (plus de bouton « Envoyer ») ======
+// Vidéo « Comment remplir ? » (hébergée à côté de la page)
+function voirVideo(){
+  var o = document.createElement('div'); o.className = 'vov';
+  o.innerHTML = '<div class="vbx"><button class="vx" aria-label="Fermer">✕</button><video src="comment-remplir.mp4" poster="comment-remplir.jpg" controls autoplay playsinline></video></div>';
+  o.onclick = function(e){ if (e.target === o || e.target.className === 'vx') o.remove(); };
+  document.body.appendChild(o);
+}
 function manque(){
   var m = [];
   if (!S.nom.trim()) m.push('nom');
