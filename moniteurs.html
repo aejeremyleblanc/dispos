@@ -117,7 +117,7 @@ input.mq{border:2px solid #c62828!important;background:#fff5f5}.seg.mqs button{b
 .chips.wrap{flex-wrap:wrap;overflow:visible}
 .aide{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#555;margin:-4px 4px 10px}
 .leg{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px 10px}
-.plans{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 2px 10px}.plans button{flex:1;min-width:0;border:1.5px solid var(--c);background:#fff;color:#222;border-radius:10px;padding:5px 2px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;line-height:1.15}.plans button.on{background:var(--c);color:#fff}.plans button b{display:block;font-size:13px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 2px 12px}.plans button{position:relative;min-width:0;min-height:62px;border:2px solid var(--c);border-left-width:6px;background:#fff;color:#222;border-radius:12px;padding:6px 4px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;line-height:1.15}.plans button.on{background:var(--c);color:#fff}.plans button b{display:block;font-size:18px;margin-top:2px}.plans .n{position:absolute;top:-8px;right:-4px;background:#1565c0;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px}
 .atb{display:flex;justify-content:space-between;align-items:center;width:calc(100% - 4px);margin:0 2px 10px;border:2px solid #ff6d00;background:#fff3e0;color:#7a3300;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}.atb.on{background:#ff6d00;color:#fff}.atb b{background:#ff6d00;color:#fff;border-radius:12px;padding:2px 10px;font-size:15px}.atb.on b{background:#fff;color:#ff6d00}.atb2{border-color:#1565c0;background:#e3f2fd;color:#0d47a1}.atb2.on{background:#1565c0;color:#fff}.atb2 b{background:#1565c0}.atb2.on b{color:#1565c0}
 .wkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:5px;margin:0 2px 10px}.wkg .chip{margin:0;padding:6px 2px;font-size:13px;text-align:center;white-space:nowrap;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;line-height:1.15}.wkg .chip small{font-size:10.5px;opacity:.75;font-weight:600}
 .atb i{font-style:normal;font-size:12px;font-weight:600;opacity:.8}
@@ -447,10 +447,8 @@ function rendre(){
     D.lignes.concat(D.sansDispo || []).forEach(function(l){ if (!hors(l) && l.moniteur !== 'À attribuer' && duMon(l)) { cpt[stOf(l)] = cpt[stOf(l)] || {}; cpt[stOf(l)][l.nom] = 1; } });
     var nbSt = function(st){ return Object.keys(cpt[st] || {}).length; };
     var tot = PLANS.reduce(function(a, st){ return a + nbSt(st); }, 0);
-    var opts = '<option value=""' + (!V.st ? ' selected' : '') + '>Tous les statuts (' + tot + ')</option>' + PLANS.map(function(st){ var nb = nouvSt(st); if (V.st !== st) totNv += nb;
-      return '<option value="' + esc(st) + '"' + (V.st === st ? ' selected' : '') + '>' + (st === 'Prépa examen' ? '🎓 ' : '● ') + esc(st) + ' (' + nbSt(st) + ')' + (nb && V.st !== st ? ' 🆕 ' + nb : '') + '</option>'; }).join('');
-    var cSt = V.st ? (D.couleursStatut[V.st] || '#999') : '#111';
-    h += '<div class="stsel"><span class="stl">Statut</span><select style="border-color:' + cSt + ';box-shadow:inset 6px 0 0 ' + cSt + '" onchange="allerSt(this.value)">' + opts + '</select>' + (totNv ? '<span class="n" style="background:#1565c0;color:#fff">🆕 ' + totNv + '</span>' : '') + '</div>';
+    var btn = function(st, lab, c, nb, nv){ return '<button class="' + (V.st === st ? 'on' : '') + '" style="--c:' + c + '" onclick="allerSt(&quot;' + esc(st) + '&quot;)">' + esc(lab) + '<b>' + nb + '</b>' + (nv ? '<span class="n">🆕 ' + nv + '</span>' : '') + '</button>'; };
+    h += '<div class="plans">' + btn('', 'Tous', '#111', tot, 0) + PLANS.map(function(st){ var nv = nouvSt(st); return btn(st, st, D.couleursStatut[st] || '#999', nbSt(st), V.st !== st ? nv : 0); }).join('') + '</div>';
   }
   h += '<div class="chips">';
   var FER = (D.feries && D.feries[V.s]) || [], DAT = (D.dates && D.dates[V.s]) || [];
