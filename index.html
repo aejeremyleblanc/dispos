@@ -207,11 +207,6 @@ function rendre(){
   h += '<label>Ta formation</label><div class="seg seg2">';
   [['Non','Voiture – manuelle'],['Oui','Voiture – boîte auto'],['Moto','Moto']].forEach(function(o){ h += '<button class="' + (S.ba === o[0] ? 'on' : '') + '" onclick="S.ba=&quot;' + o[0] + '&quot;;rendre();autoEnvoi()">' + o[1] + '</button>'; });
   h += '</div>';
-  if (S.ba !== 'Moto') {
-    h += '<label>Permis B <b style="color:#c62828">*</b></label><div class="seg seg2' + (mq.indexOf('parcours') >= 0 ? ' mqs' : '') + '">';
-    [['Classique','Classique'],['AAC','Conduite accompagnée (AAC)']].forEach(function(o){ h += '<button class="' + (S.parcours === o[0] ? 'on' : '') + '" onclick="S.parcours=&quot;' + o[0] + '&quot;;rendre();autoEnvoi()">' + o[1] + '</button>'; });
-    h += '</div>';
-  }
   h += '</div>';
 
 
@@ -443,7 +438,6 @@ function manque(){
   if (!S.nom.trim()) m.push('nom');
   if (!S.commune.trim()) m.push('commune');
   if (!S.regime) m.push('regime');
-  if (S.ba !== 'Moto' && !S.parcours) m.push('parcours');
   return m;
 }
 var ENV = { cours: false, encore: false, etat: '', mon: '', crVu: false };
