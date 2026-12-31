@@ -102,6 +102,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .go button{display:block;width:100%;max-width:612px;margin:0 auto;padding:16px;border:0;border-radius:14px;background:#c9a227;color:#111;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
 .go button:disabled{opacity:.8}
 .go button.st-rien{background:#111;color:#ffe08a;font-size:15px}.go button.st-mq,.go button.st-err{background:#c62828;color:#fff;font-size:15px}.go button.st-cours{background:#555;color:#fff}
+.vid{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;background:#c9a227;color:#111;font-family:inherit;font-size:16px;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(201,162,39,.45);animation:vpul 2.2s ease-in-out infinite}.vid b{font-size:19px}.vid .vp{flex:none;width:50px;height:50px;border-radius:50%;background:#111;color:#ffe08a;display:flex;align-items:center;justify-content:center;font-size:22px;padding-left:4px}
+@keyframes vpul{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.vov{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;padding:14px}.vbx{position:relative;width:100%;max-width:420px}.vbx video{width:100%;max-height:86vh;border-radius:14px;background:#000;display:block}.vx{position:absolute;top:-12px;right:-6px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:18px;font-weight:800;z-index:2}
 .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#2e7d32;color:#fff;font-weight:800;padding:10px 18px;border-radius:20px;z-index:99;transition:opacity .4s;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 input.mq{border:2px solid #c62828!important;background:#fff5f5}.seg.mqs button{border-color:#c62828}.mqm{background:#ffebee;color:#b71c1c;font-weight:700;font-size:14px;border-radius:10px;padding:8px 10px;margin:6px 0 4px}
 .err{background:#fdecea;color:#a33;padding:12px;border-radius:10px;margin-bottom:12px;display:none}
@@ -338,7 +341,7 @@ var ATT = 'En attente';
 var REG = 'En attente de règlement';
 function hors(l){ return l.statut === ATT; } // hors planning : « En attente » (pas concerné)
 function stOf(l){ return l.statut || 'À évaluer'; }
-var PLANS = ['À évaluer', 'En attente de règlement', 'À commencer', 'Prépa examen'];
+var PLANS = ['À évaluer', 'Évaluation faite', 'En attente de règlement', 'À commencer', 'Prépa examen'];
 // Pastille des onglets de statut : élèves attribués (par quelqu'un d'autre) depuis la dernière ouverture de l'onglet sur cet appareil
 function vuSt(st){ try { return +localStorage.getItem('ajl_vus_' + st) || 0; } catch (e) { return 0; } }
 // Compteurs du menu Statut : seulement les élèves du moniteur attitré sélectionné
@@ -347,7 +350,7 @@ function nouvSt(st){
   var lim = vuSt(st) || (Date.now() - 2 * 86400000), stN = {}, M = {};
   D.lignes.concat(D.sansDispo || []).forEach(function(l){ if (duMon(l)) stN[l.nom] = stOf(l); });
   (D.attributions || []).forEach(function(a){ if (a.t > lim && stN[a.nom] === st && !(MES[a.nom] && Math.abs(MES[a.nom] - a.t) < 300000)) M[a.nom] = 1; });
-  if (st === 'En attente de règlement') (D.evals || []).forEach(function(e){ var n = nomEv(e.nom); if (e.t > lim && n && stN[n] === st) M[n] = 1; });
+  if (st === 'Évaluation faite') (D.evals || []).forEach(function(e){ var n = nomEv(e.nom); if (e.t > lim && n && stN[n] === st) M[n] = 1; });
   return Object.keys(M).length;
 }
 // Heures prévues (onglet « Évalué ») : D.evals = [{nom, h, t}]
@@ -374,7 +377,7 @@ function demanderHeures(nom){
   v = v.trim();
   google.script.run.withSuccessHandler(function(){ charger(true); }).withFailureHandler(function(e){ alert(e.message); }).changerHeures(CODE, nom, v);
 }
-function apresStatut(nom, st){ if (st === 'En attente de règlement') setTimeout(function(){ demanderHeures(nom); }, 50); }
+function apresStatut(nom, st){ if (st === 'Évaluation faite') setTimeout(function(){ demanderHeures(nom); }, 50); }
 function allerSt(st){ V.st = st; V.f = (V.f === 'À attribuer' || D.moniteurs.indexOf(V.f) >= 0 || V.f === 'Boîte auto') ? V.f : 'Tous'; try { localStorage.setItem('ajl_vus_' + st, Date.now()); } catch (e) {} rendre(); }
 function okF(l){ if (hors(l)) return false; return V.f === 'Tous' || (V.f === 'Boîte auto' ? !!l.ba : l.moniteur === V.f || sec(l, V.f)); }
 // Élève vu par un moniteur secondaire (pas son moniteur attitré)
