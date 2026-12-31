@@ -192,10 +192,8 @@ function sv(k, v){ S[k] = v; }
 function rendre(){
   var h = '<div class="err" id="err"></div>';
   h += '<button class="vid" onclick="voirVideo()"><span class="vp">▶</span><span><b>Comment remplir ?</b><br>Regarde la vidéo (1 min 45)</span></button>';
-  h += '<div style="background:#111;color:#fff;border-left:5px solid #c9a227;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:15px;line-height:1.4">' +
-       '<b style="color:#c9a227">🚗 Plus tu donnes de dispos, plus tu conduis souvent !</b><br>' +
-       'Un changement ? Mets à jour ici, même à la dernière minute, ou préviens ton moniteur.' +
-       '<div style="margin-top:8px;padding-top:8px;border-top:1px solid #333;color:#ffe08a">📝 <b>Pas encore le code ?</b> Remplis quand même : c’est aussi pour ton <b>évaluation de départ</b>.</div></div>';
+  h += '<div style="background:#111;color:#ffe08a;border-left:5px solid #c9a227;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:15px;line-height:1.4">' +
+       '📝 <b>Pas encore le code ?</b> Remplis quand même : c’est aussi pour ton <b>évaluation de départ</b>.</div>';
   var mq = S.mqVu ? manque() : [], rouge = function(k){ return mq.indexOf(k) >= 0 ? ' class="mq"' : ''; };
   h += '<div class="card" id="moi"><h2>Moi</h2>';
   if (mq.length) h += '<div class="mqm">⚠️ Complète en rouge ci-dessous : tes dispos partiront toutes seules juste après.</div>';
@@ -326,7 +324,7 @@ function valJour(cle, i){
 function hhJ(pl){ return (pl || []).filter(function(p){ return p[0] && p[1]; }).map(function(p){ return p[0].replace(':', 'h').replace('h00', 'h') + '-' + p[1].replace(':', 'h').replace('h00', 'h'); }).join(' '); }
 function calendrier(){
   var auj = new Date(); auj.setHours(0, 0, 0, 0);
-  var h = '<div class="card"><h2>Quand peux-tu conduire ?</h2><div class="muted">Touche un jour pour indiquer tes dispos.</div><div style="margin-top:8px;padding:8px 10px;background:#fff8e1;border:1px solid #c9a227;border-radius:10px;font-size:13px;font-weight:600;color:#5d4500">💡 Mets <b>tous</b> tes créneaux possibles, <b>même pendant les cours</b> : on peut venir te chercher au lycée. Pas besoin de tout remplir d’un coup.</div><div class="kcal">' +
+  var h = '<div class="card"><h2>Quand peux-tu conduire ?</h2><div style="background:#111;color:#fff;border-left:5px solid #c9a227;border-radius:12px;padding:10px 12px;margin:4px 0 10px;font-size:14px;line-height:1.4"><b style="color:#c9a227">🚗 Plus tu donnes de dispos, plus tu conduis souvent !</b><br>Un changement ? Mets à jour ici, même à la dernière minute, ou préviens ton moniteur.</div><div class="muted">Touche un jour pour indiquer tes dispos.</div><div style="margin-top:8px;padding:8px 10px;background:#fff8e1;border:1px solid #c9a227;border-radius:10px;font-size:13px;font-weight:600;color:#5d4500">💡 Mets <b>tous</b> tes créneaux possibles, <b>même pendant les cours</b> : on peut venir te chercher au lycée. Pas besoin de tout remplir d’un coup.</div><div class="kcal">' +
     ['Lun','Mar','Mer','Jeu','Ven','Sam'].map(function(c){ return '<div class="kjh">' + c + '</div>'; }).join('');
   C.semaines.forEach(function(W, w){
     var d0 = dateJ(W.cle, 0);
