@@ -358,7 +358,7 @@ function nouvSt(st){
 function nomEv(n){ var k = sansAcc(n), r = ''; D.lignes.concat(D.sansDispo || []).some(function(l){ if (sansAcc(l.nom) === k) { r = l.nom; return true; } }); return r; }
 function heuresDe(nom){ var k = sansAcc(nom), h = ''; (D.evals || []).forEach(function(e){ if (sansAcc(e.nom) === k && e.h !== '') h = e.h; }); return h; }
 // Lycée : affiché, et modifiable par le moniteur (rouge si l'élève ne l'a pas indiqué)
-var REGS = ['Demi-pensionnaire', 'Interne', 'Externe / pas au lycée'];
+var REGS = ['Demi-pensionnaire', 'Interne'];
 // Couleur du nom : vert = AAC, orange = boîte auto, bleu = B classique (moto/B78 : noir)
 function clsF(l){ if (l.ba) return ' ba'; if (l.parcours === 'AAC') return ' aac'; if (l.cat === 'Moto' || l.cat === 'B78') return ''; return l.parcours === 'Classique' ? ' trad' : ''; }
 var FORMS = [['Non','Classique','B classique'],['Non','AAC','AAC'],['Oui','Classique','Boîte auto classique'],['Oui','AAC','Boîte auto AAC']];
@@ -385,8 +385,8 @@ function regBloc(l){
 function regBloc0(l){
   var n = esc(l.nom).replace(/&#39;/g, '');
   if (l.regime && V.regEd !== l.nom) return '<div class="info">🏫 ' + esc(l.regime) + ' <a class="rgm" onclick="event.stopPropagation();V.regEd=&quot;' + esc(l.nom) + '&quot;;rendre()">✏️</a></div>';
-  return '<div class="rgb' + (l.regime ? '' : ' rgv') + '" onclick="event.stopPropagation()">' + (l.regime ? '🏫 Modifier :' : '⚠️ Lycée non indiqué :') +
-    REGS.map(function(r){ return '<button class="' + (l.regime === r ? 'on' : '') + '" onclick="choisirRegime(this,&quot;' + esc(l.nom) + '&quot;,&quot;' + r + '&quot;)">' + (r === 'Demi-pensionnaire' ? 'DP' : r === 'Externe / pas au lycée' ? 'Externe' : r) + '</button>'; }).join('') + '</div>';
+  return '<div class="rgb" onclick="event.stopPropagation()">' + (l.regime ? '🏫 Modifier :' : '🏫 Au lycée ?') +
+    REGS.map(function(r){ return '<button class="' + (l.regime === r ? 'on' : '') + '" onclick="choisirRegime(this,&quot;' + esc(l.nom) + '&quot;,&quot;' + r + '&quot;)">' + (r === 'Demi-pensionnaire' ? 'DP' : r) + '</button>'; }).join('') + (l.regime ? '<button onclick="choisirRegime(this,&quot;' + esc(l.nom) + '&quot;,&quot;&quot;)">Pas au lycée</button>' : '') + '</div>';
 }
 function choisirRegime(b, nom, r){
   b.disabled = true;

@@ -201,8 +201,8 @@ function rendre(){
   h += '<label>Commune où j’habite</label><input' + rouge('commune') + ' list="communes" value="' + esc(S.commune) + '" oninput="sv(&quot;commune&quot;,this.value)" onchange="autoEnvoi()">';
   h += '<datalist id="communes">' + C.communes.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
   h += '<label>Établissement scolaire ou lieu de travail (nom de l’entreprise)</label><input value="' + esc(S.etab) + '" oninput="sv(&quot;etab&quot;,this.value)">';
-  h += '<label>Au lycée, tu es… <b style="color:#c62828">*</b></label><div class="seg' + (mq.indexOf('regime') >= 0 ? ' mqs' : '') + '">';
-  ['Demi-pensionnaire','Interne','Externe / pas au lycée'].forEach(function(v){ h += '<button class="' + (S.regime === v ? 'on' : '') + '" onclick="S.regime=(S.regime===&quot;' + v + '&quot;?&quot;&quot;:&quot;' + v + '&quot;);rendre();autoEnvoi()">' + v + '</button>'; });
+  h += '<label>Si tu es au lycée, tu es…</label><div class="seg seg2">';
+  ['Demi-pensionnaire','Interne'].forEach(function(v){ h += '<button class="' + (S.regime === v ? 'on' : '') + '" onclick="S.regime=(S.regime===&quot;' + v + '&quot;?&quot;&quot;:&quot;' + v + '&quot;);rendre();autoEnvoi()">' + v + '</button>'; });
   h += '</div>';
   h += '<label>Ta formation</label><div class="seg seg2">';
   [['Non','Voiture – manuelle'],['Oui','Voiture – boîte auto'],['Moto','Moto']].forEach(function(o){ h += '<button class="' + (S.ba === o[0] ? 'on' : '') + '" onclick="S.ba=&quot;' + o[0] + '&quot;;rendre();autoEnvoi()">' + o[1] + '</button>'; });
@@ -437,7 +437,6 @@ function manque(){
   var m = [];
   if (!S.nom.trim()) m.push('nom');
   if (!S.commune.trim()) m.push('commune');
-  if (!S.regime) m.push('regime');
   return m;
 }
 var ENV = { cours: false, encore: false, etat: '', mon: '', crVu: false };
