@@ -361,18 +361,21 @@ function heuresDe(nom){ var k = sansAcc(nom), h = ''; (D.evals || []).forEach(fu
 var REGS = ['Demi-pensionnaire', 'Interne', 'Externe / pas au lycée'];
 // Couleur du nom : vert = AAC, orange = boîte auto, bleu = B classique (moto/B78 : noir)
 function clsF(l){ if (l.ba) return ' ba'; if (l.parcours === 'AAC') return ' aac'; if (l.cat === 'Moto' || l.cat === 'B78') return ''; return l.parcours === 'Classique' ? ' trad' : ''; }
+var FORMS = [['Non','Classique','B classique'],['Non','AAC','AAC'],['Oui','Classique','Boîte auto classique'],['Oui','AAC','Boîte auto AAC']];
 function parBloc(l){
-  if (l.cat === 'Moto') return '';
-  if (l.parcours && V.parEd !== l.nom) return '<div class="info">🚗 ' + (l.parcours === 'AAC' ? 'Conduite accompagnée (AAC)' : 'B classique') + ' <a class="rgm" onclick="event.stopPropagation();V.parEd=&quot;' + esc(l.nom) + '&quot;;rendre()">✏️</a></div>';
-  return '<div class="rgb' + (l.parcours ? '' : ' rgv') + '" onclick="event.stopPropagation()">' + (l.parcours ? '🚗 Modifier :' : '⚠️ Classique ou AAC ?') +
-    [['Classique','B classique'],['AAC','AAC']].map(function(o){ return '<button class="' + (l.parcours === o[0] ? 'on' : '') + '" onclick="choisirParcours(this,&quot;' + esc(l.nom) + '&quot;,&quot;' + o[0] + '&quot;)">' + o[1] + '</button>'; }).join('') + '</div>';
+  if (l.cat === 'Moto' || l.cat === 'B78') return '';
+  var cur = l.parcours ? (l.ba ? 'Oui' : 'Non') + l.parcours : '';
+  if (l.parcours && V.parEd !== l.nom) { var f = FORMS.filter(function(x){ return x[0] + x[1] === cur; })[0];
+    return '<div class="info">🚗 ' + esc(f ? f[2] : l.parcours) + ' <a class="rgm" onclick="event.stopPropagation();V.parEd=&quot;' + esc(l.nom) + '&quot;;rendre()">✏️</a></div>'; }
+  return '<div class="rgb' + (l.parcours ? '' : ' rgv') + '" onclick="event.stopPropagation()">' + (l.parcours ? '🚗 Modifier :' : '⚠️ Quelle formation ?') +
+    FORMS.map(function(x){ return '<button class="' + (cur === x[0] + x[1] ? 'on' : '') + '" onclick="choisirParcours(this,&quot;' + esc(l.nom) + '&quot;,&quot;' + x[1] + '&quot;,&quot;' + x[0] + '&quot;)">' + x[2] + '</button>'; }).join('') + '</div>';
 }
-function choisirParcours(b, nom, v){
+function choisirParcours(b, nom, v, ba){
   b.disabled = true;
   google.script.run.withSuccessHandler(function(){
-    D.lignes.concat(D.sansDispo || []).forEach(function(x){ if (x.nom === nom) x.parcours = v; });
+    D.lignes.concat(D.sansDispo || []).forEach(function(x){ if (x.nom === nom) { x.parcours = v; x.ba = (ba === 'Oui'); } });
     V.parEd = ''; rendre();
-  }).withFailureHandler(function(e){ b.disabled = false; alert(e.message); }).changerParcours(CODE, nom, v);
+  }).withFailureHandler(function(e){ b.disabled = false; alert(e.message); }).changerParcours(CODE, nom, v, ba);
 }
 // Petite étiquette B / AAC à côté du nom d'un élève en boîte auto (sa couleur reste orange)
 function tagP(l){ return (l.ba && l.parcours) ? ' <span class="tgp' + (l.parcours === 'AAC' ? ' a' : '') + '">' + (l.parcours === 'AAC' ? 'AAC' : 'B') + '</span>' : ''; }
