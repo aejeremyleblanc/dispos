@@ -25,6 +25,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .seg button,.chip{flex:1;padding:11px 8px;border:1px solid #d6d2c4;background:#fff;border-radius:10px;font-size:14px;font-weight:600;color:#444;cursor:pointer;font-family:inherit}
 .seg button.on,.chip.on{background:#111;color:#fff;border-color:#111}
 .seg2 button{flex:1 1 40%}
+.edt2{margin:0 0 14px;text-align:center}.edt2 button{width:100%;border:2px solid #c9a227;background:#111;color:#ffe08a;border-radius:14px;padding:12px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}.edt2 .edt-r{font-size:12px;color:#888;margin-top:5px}.edt2 .edt-m{text-align:left}
 .edt{background:linear-gradient(135deg,#111 0%,#2a2416 100%);color:#fff;border-radius:16px;padding:20px 16px 14px;margin-bottom:14px;text-align:center;border:2px solid #c9a227;box-shadow:0 4px 14px rgba(201,162,39,.25)}
 .edt-t{color:#c9a227;font-size:22px;font-weight:800;line-height:1.2}
 .edt-s{font-size:17px;line-height:1.4;margin:8px 0 14px}.edt-s b{color:#ffe08a}
@@ -99,7 +100,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 .switch.on .b{background:#c9a227}.switch.on .b:after{left:23px}
 .go{position:fixed;left:0;right:0;bottom:0;padding:12px 14px;background:linear-gradient(transparent,#f4f2ec 30%)}
 .go button{display:block;width:100%;max-width:612px;margin:0 auto;padding:16px;border:0;border-radius:14px;background:#c9a227;color:#111;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
-.go button:disabled{opacity:.6}
+.go button:disabled{opacity:.8}
+.go button.st-rien{background:#111;color:#ffe08a;font-size:15px}.go button.st-mq,.go button.st-err{background:#c62828;color:#fff;font-size:15px}.go button.st-cours{background:#555;color:#fff}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#2e7d32;color:#fff;font-weight:800;padding:10px 18px;border-radius:20px;z-index:99;transition:opacity .4s;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+input.mq{border:2px solid #c62828!important;background:#fff5f5}.seg.mqs button{border-color:#c62828}.mqm{background:#ffebee;color:#b71c1c;font-weight:700;font-size:14px;border-radius:10px;padding:8px 10px;margin:6px 0 4px}
 .err{background:#fdecea;color:#a33;padding:12px;border-radius:10px;margin-bottom:12px;display:none}
 .ok{text-align:center;padding:30px 16px}
 .ok .big{font-size:54px}
@@ -108,7 +112,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9a227;border-color:#
 <header style="display:flex;align-items:center;gap:12px"><img src="logo.jpg" alt="" style="width:54px;height:54px;border-radius:50%;flex:none;background:#fff"><div><div class="ecole">Auto-école Jérémy Leblanc</div><h1>Mes disponibilités</h1></div></header>
 <main id="app"></main>
 <p class="pied pied-e"><a href="confidentialite.html">🔒 Confidentialité et données personnelles</a></p>
-<div class="go" id="go"><button id="btn" onclick="envoyer()">Envoyer mes disponibilités</button></div>
+<div class="go" id="go"><button id="btn" onclick="clicBarre()">👆 Touche un jour pour commencer</button></div>
 <script>
 var API = "https://script.google.com/macros/s/AKfycbw6d2CPdQz-CREqnNbA-pnbXO8LMkDCFhF1GIX7sYnWV72u5-XhIMpL_25PukL-uag/exec";
 function mkRun(h){ return new Proxy({}, { get: function(t, k){
@@ -186,14 +190,17 @@ function rendre(){
   var h = '<div class="err" id="err"></div>';
   h += '<div style="background:#111;color:#fff;border-left:5px solid #c9a227;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:15px;line-height:1.4">' +
        '<b style="color:#c9a227">🚗 Plus tu donnes de dispos, plus tu conduis souvent !</b><br>' +
-       'Un changement ? Mets à jour ici, même à la dernière minute, ou préviens ton moniteur.</div>';
-  h += '<div class="card"><h2>Moi</h2>';
-  h += '<label>Nom et prénom</label><input value="' + esc(S.nom) + '" oninput="sv(&quot;nom&quot;,this.value)" autocomplete="name">';
-  h += '<label>Commune où j’habite</label><input list="communes" value="' + esc(S.commune) + '" oninput="sv(&quot;commune&quot;,this.value)">';
+       'Un changement ? Mets à jour ici, même à la dernière minute, ou préviens ton moniteur.' +
+       '<div style="margin-top:8px;padding-top:8px;border-top:1px solid #333;color:#ffe08a">📝 <b>Pas encore le code ?</b> Remplis quand même : c’est aussi pour ton <b>évaluation de départ</b>.</div></div>';
+  var mq = S.mqVu ? manque() : [], rouge = function(k){ return mq.indexOf(k) >= 0 ? ' class="mq"' : ''; };
+  h += '<div class="card" id="moi"><h2>Moi</h2>';
+  if (mq.length) h += '<div class="mqm">⚠️ Complète en rouge ci-dessous : tes dispos partiront toutes seules juste après.</div>';
+  h += '<label>Nom et prénom</label><input' + rouge('nom') + ' value="' + esc(S.nom) + '" oninput="sv(&quot;nom&quot;,this.value)" onchange="autoEnvoi()" autocomplete="name">';
+  h += '<label>Commune où j’habite</label><input' + rouge('commune') + ' list="communes" value="' + esc(S.commune) + '" oninput="sv(&quot;commune&quot;,this.value)" onchange="autoEnvoi()">';
   h += '<datalist id="communes">' + C.communes.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
   h += '<label>Établissement scolaire ou lieu de travail (nom de l’entreprise)</label><input value="' + esc(S.etab) + '" oninput="sv(&quot;etab&quot;,this.value)">';
-  h += '<label>Au lycée, tu es… <b style="color:#c62828">*</b></label><div class="seg">';
-  ['Demi-pensionnaire','Interne','Externe / pas au lycée'].forEach(function(v){ h += '<button class="' + (S.regime === v ? 'on' : '') + '" onclick="S.regime=(S.regime===&quot;' + v + '&quot;?&quot;&quot;:&quot;' + v + '&quot;);rendre()">' + v + '</button>'; });
+  h += '<label>Au lycée, tu es… <b style="color:#c62828">*</b></label><div class="seg' + (mq.indexOf('regime') >= 0 ? ' mqs' : '') + '">';
+  ['Demi-pensionnaire','Interne','Externe / pas au lycée'].forEach(function(v){ h += '<button class="' + (S.regime === v ? 'on' : '') + '" onclick="S.regime=(S.regime===&quot;' + v + '&quot;?&quot;&quot;:&quot;' + v + '&quot;);rendre();autoEnvoi()">' + v + '</button>'; });
   h += '</div>';
   h += '<label>Ta formation</label><div class="seg seg2">';
   [['Non','Voiture – manuelle'],['Oui','Voiture – boîte auto'],['Moto','Moto']].forEach(function(o){ h += '<button class="' + (S.ba === o[0] ? 'on' : '') + '" onclick="S.ba=&quot;' + o[0] + '&quot;;rendre()">' + o[1] + '</button>'; });
@@ -201,17 +208,13 @@ function rendre(){
   h += '</div>';
 
 
-  h += '<div class="edt">' +
-    '<div class="edt-t">⚡ Pas envie de tout remplir ?</div>' +
-    '<div class="edt-s">Prends en photo ton emploi du temps :<br><b>tes dispos se mettent automatiquement !</b></div>' +
-    '<button class="edt-b" onclick="document.getElementById(&quot;edt-f&quot;).click()">📸 Prendre en photo mon emploi du temps</button>' +
-    '<div class="edt-p">Photo bien à plat et droite · capture d’écran ou PDF acceptés</div>' +
-    '<div class="edt-w">⚠️ <b>Attention :</b> vérifie bien que chaque jour correspond à ton emploi du temps avant d’envoyer.</div>' +
+  h += '<div class="edt2"><button onclick="document.getElementById(&quot;edt-f&quot;).click()">📸 Remplir avec la photo de mon emploi du temps</button>' +
     (S.edtMsg ? '<div class="edt-m">' + S.edtMsg + '</div>' : '') +
-    '<div class="edt-r">Photo lue par l’IA de Google, non conservée par l’auto-école.</div></div>';
+    '<div class="edt-r">Vérifie chaque jour ensuite · photo non conservée</div></div>';
   h += calendrier();
   h += '<div class="card"><h2>Remarque</h2><textarea rows="3" placeholder="Facultatif" oninput="sv(&quot;rq&quot;,this.value)">' + esc(S.rq) + '</textarea></div>';
   document.getElementById('app').innerHTML = h;
+  barre();
 }
 // ---- Emploi du temps en photo ----
 (function(){ var f = document.createElement('input'); f.type = 'file'; f.id = 'edt-f'; f.accept = 'image/*,application/pdf'; f.style.display = 'none';
@@ -319,7 +322,7 @@ function valJour(cle, i){
 function hhJ(pl){ return (pl || []).filter(function(p){ return p[0] && p[1]; }).map(function(p){ return p[0].replace(':', 'h').replace('h00', 'h') + '-' + p[1].replace(':', 'h').replace('h00', 'h'); }).join(' '); }
 function calendrier(){
   var auj = new Date(); auj.setHours(0, 0, 0, 0);
-  var h = '<div class="card"><h2>Quand peux-tu conduire ?</h2><div class="muted">Touche un jour du calendrier pour indiquer tes dispos. Tu vois tes ' + C.semaines.length + ' prochaines semaines d’un coup.</div><div style="margin-top:8px;padding:8px 10px;background:#fff8e1;border:1px solid #c9a227;border-radius:10px;font-size:13px;font-weight:600;color:#5d4500">💡 Pas besoin de tout remplir : envoie une semaine, tu pourras ajouter les autres plus tard.</div><div class="kcal">' +
+  var h = '<div class="card"><h2>Quand peux-tu conduire ?</h2><div class="muted">Touche un jour pour indiquer tes dispos.</div><div style="margin-top:8px;padding:8px 10px;background:#fff8e1;border:1px solid #c9a227;border-radius:10px;font-size:13px;font-weight:600;color:#5d4500">💡 Mets <b>tous</b> tes créneaux possibles, <b>même pendant les cours</b> : on peut venir te chercher au lycée. Pas besoin de tout remplir d’un coup.</div><div class="kcal">' +
     ['Lun','Mar','Mer','Jeu','Ven','Sam'].map(function(c){ return '<div class="kjh">' + c + '</div>'; }).join('');
   C.semaines.forEach(function(W, w){
     var d0 = dateJ(W.cle, 0);
@@ -354,7 +357,7 @@ function feuilleJ(){
       return '<button class="' + o[0] + (x.mode === o[0] ? ' on' : '') + '" onclick="KJ.mode=&quot;' + o[0] + '&quot;;if(KJ.mode===&quot;plages&quot;&&!KJ.plages.length)KJ.plages.push([&quot;&quot;,&quot;&quot;]);feuilleJ()">' + o[1] + '</button>'; }).join('') + '</div>';
   if (x.mode === 'plages') {
     x.plages.forEach(function(p, k){ h += '<div class="kpl"><input type="time" value="' + esc(p[0]) + '" onchange="KJ.plages[' + k + '][0]=this.value"><span>à</span><input type="time" value="' + esc(p[1]) + '" onchange="KJ.plages[' + k + '][1]=this.value"><button onclick="KJ.plages.splice(' + k + ',1);feuilleJ()">✕</button></div>'; });
-    h += '<button class="kadd" onclick="KJ.plages.push([&quot;&quot;,&quot;&quot;]);feuilleJ()">+ Ajouter un créneau</button>';
+    h += '<button class="kadd" onclick="KJ.plages.push([&quot;&quot;,&quot;&quot;]);feuilleJ()">+ Ajouter un autre créneau</button><div class="knote">Plus tu en mets, plus vite tu as tes leçons 🚗 (même pendant les cours : on vient te chercher au lycée).</div>';
   }
   if (x.mode) {
     var dispo = x.mode !== 'non';
@@ -396,7 +399,7 @@ function validerJ(){
     delete S.env[W.cle];
   });
   try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
-  fermerJ(); rendre();
+  fermerJ(); rendre(); autoEnvoi(true);
 }
 // Semaines à envoyer : celles où l'élève a choisi au moins un jour à la main (les jours recopiés par la récurrence y sont ajoutés)
 function semainesAEnvoyer(){
@@ -420,36 +423,64 @@ function semainesAEnvoyer(){
   return L;
 }
 
-function envoyer(){
-  if (!S.nom.trim() || !S.commune.trim()) return erreur('Remplis ton nom et ta commune.');
-  if (!S.regime) return erreur('Indique si tu es demi-pensionnaire, interne ou externe (en haut, dans « Moi »).');
+// ====== ENREGISTREMENT AUTOMATIQUE : chaque jour validé part tout seul (plus de bouton « Envoyer ») ======
+function manque(){
+  var m = [];
+  if (!S.nom.trim()) m.push('nom');
+  if (!S.commune.trim()) m.push('commune');
+  if (!S.regime) m.push('regime');
+  return m;
+}
+var ENV = { cours: false, encore: false, etat: '', mon: '', crVu: false };
+function barre(){
+  var b = document.getElementById('btn'); if (!b) return;
+  var att = semainesAEnvoyer().length, e = ENV.etat;
+  b.className = 'st-' + (e || 'rien'); b.disabled = (e === 'cours');
+  b.innerHTML = e === 'cours' ? '⏳ Enregistrement…'
+    : e === 'mq' ? '⚠️ Complète « Moi » pour enregistrer tes dispos'
+    : e === 'err' ? '⚠️ Pas enregistré – touche pour réessayer'
+    : (att ? '💾 Enregistrer mes dispos' : (C.semaines.some(function(W){ return S.env[W.cle]; }) ? '✓ Tes dispos sont enregistrées' + (ENV.mon ? ' · ' + esc(ENV.mon) : '') : '👆 Touche un jour pour commencer'));
+}
+function clicBarre(){
+  if (ENV.etat === 'mq') { S.mqVu = true; rendre(); var m = document.getElementById('moi'); if (m) m.scrollIntoView({ behavior: 'smooth' }); return; }
+  autoEnvoi(true);
+}
+function autoEnvoi(depuisJour){
   var L = semainesAEnvoyer();
-  if (!L.length) return erreur(C.semaines.some(function(W){ return S.env[W.cle]; }) ? 'Tes dispos sont déjà envoyées 👍 Touche un jour pour les modifier.' : 'Touche un jour du calendrier pour indiquer tes dispos.');
-  var b = document.getElementById('btn'); b.disabled = true;
+  if (!L.length) { if (ENV.etat !== 'cours') { ENV.etat = ''; barre(); } return; }
+  if (manque().length) {
+    ENV.etat = 'mq'; barre();
+    if (depuisJour) { S.mqVu = true; rendre(); var m = document.getElementById('moi'); if (m) m.scrollIntoView({ behavior: 'smooth' }); }
+    return;
+  }
+  if (S.mqVu) { S.mqVu = false; rendre(); }
+  if (ENV.cours) { ENV.encore = true; return; }
+  ENV.cours = true; ENV.etat = 'cours'; barre();
   try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
-  var faits = [], mon = '';
   var suivant = function(k){
-    if (k >= L.length) return fini();
-    b.textContent = 'Envoi… (' + (k + 1) + '/' + L.length + ')';
+    if (k >= L.length) {
+      ENV.cours = false;
+      if (ENV.encore) { ENV.encore = false; return autoEnvoi(); }
+      ENV.etat = ''; rendre(); barre(); toast('✓ Enregistré');
+      if (!ENV.crVu) { ENV.crVu = true; popupCR(); }
+      return;
+    }
     var x = L[k], d = { nom:S.nom, email:S.email, commune:S.commune, etab:S.etab, etabNom:S.etabNom, ba:S.ba, semaine:x.W.cle, rq:S.rq, jours:x.jours, recurJ:x.recurJ, regime:S.regime, lieux:x.lieux };
     google.script.run.withSuccessHandler(function(r){
-      S.env[x.W.cle] = true; faits.push(x.W.libelle); if (r && r.moniteur) mon = r.moniteur;
+      S.env[x.W.cle] = true; if (r && r.moniteur) ENV.mon = 'Ton moniteur : ' + r.moniteur;
       try { localStorage.setItem('ajl_eleve', JSON.stringify(S)); } catch (e) {}
       suivant(k + 1);
     }).withFailureHandler(function(e){
-      b.disabled = false; b.textContent = 'Envoyer mes disponibilités'; rendre(); erreur((e.message || 'Erreur, réessaie.') + (faits.length ? ' (déjà envoyé : ' + faits.join(', ') + ')' : ''));
+      ENV.cours = false; ENV.encore = false; ENV.etat = 'err'; rendre(); barre(); erreur(e.message || 'Pas de connexion ? Réessaie.');
     }).enregistrer(d);
-  };
-  var fini = function(){
-    document.getElementById('go').style.display = 'none';
-    document.getElementById('app').innerHTML = '<div class="card ok"><div class="big">✅</div><h2>C’est envoyé, merci !</h2>' +
-      '<p>' + faits.map(esc).join('<br>') + '</p>' + (mon ? '<p>Ton moniteur : <b>' + esc(mon) + '</b></p>' : '') +
-      '<p class="muted">🔁 Les jours en récurrence se rempliront tout seuls les prochaines semaines.</p>' +
-      '<button class="ajout" onclick="location.reload()">Revenir au calendrier</button></div>';
-    popupCR();
   };
   suivant(0);
 }
+function toast(t){
+  var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d);
+  setTimeout(function(){ d.style.opacity = '0'; }, 1400); setTimeout(function(){ d.remove(); }, 1900);
+}
+function envoyer(){ clicBarre(); }
 
 // Bulle WhatsApp pour contacter l'auto-école
 (function(){
