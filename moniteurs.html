@@ -476,7 +476,10 @@ function rendre(){
     var nbSt = function(st){ return Object.keys(cpt[st] || {}).length; };
     var tot = PLANS.reduce(function(a, st){ return a + nbSt(st); }, 0);
     var btn = function(st, lab, c, nb, nv){ return '<button class="' + (V.st === st ? 'on' : '') + '" style="--c:' + c + '" onclick="allerSt(&quot;' + esc(st) + '&quot;)">' + esc(lab) + '<b>' + nb + '</b>' + (nv ? '<span class="n">🆕 ' + nv + '</span>' : '') + '</button>'; };
-    h += '<div class="plans">' + btn('', 'Tous', '#111', tot, 0) + PLANS.filter(function(st){ return !LEG() || st !== 'En attente de règlement'; }).map(function(st){ var nv = nouvSt(st); return btn(st, st, D.couleursStatut[st] || '#999', nbSt(st), V.st !== st ? nv : 0); }).join('') + '</div>';
+    h += '<div class="plans">' + btn('', 'Tous', '#111', tot, 0) + PLANS.filter(function(st){ return !LEG() || st !== 'En attente de règlement'; }).map(function(st){ var nv = nouvSt(st); return btn(st, st, D.couleursStatut[st] || '#999', nbSt(st), V.st !== st ? nv : 0); }).join('') +
+      (LEG() ? '' : [['TERM', 'Formation terminée', 'Retiré – Formation terminée'], ['REP', 'Attente repassage', 'Retiré – En attente de repassage']].map(function(x){
+        var nb = (D.retires || []).filter(function(r){ return r.statut === x[2] && duMon(r); }).length;
+        return '<button class="' + (V.f === x[0] ? 'on' : '') + '" style="--c:' + ((D.couleursStatut || {})[x[2]] || '#999') + '" onclick="V.f0=(V.f===&quot;' + x[0] + '&quot;?V.f0:V.f);V.f=(V.f===&quot;' + x[0] + '&quot;?(V.f0||&quot;Tous&quot;):&quot;' + x[0] + '&quot;);rendre()">' + x[1] + '<b>' + nb + '</b></button>'; }).join('')) + '</div>';
   }
   h += '<div class="chips">';
   var FER = (D.feries && D.feries[V.s]) || [], DAT = (D.dates && D.dates[V.s]) || [];
@@ -505,6 +508,7 @@ function rendre(){
   if (V.f === 'REG' && D.admin) { document.getElementById('app').innerHTML = h + panneauReg(); return; }
   if (V.f === 'REL' && D.admin) { document.getElementById('app').innerHTML = h + panneauRel(); return; }
   if (V.f === 'REP' && D.admin) { document.getElementById('app').innerHTML = h + panneauRep(); return; }
+  if (V.f === 'TERM' && D.admin) { document.getElementById('app').innerHTML = h + panneauTerm(); return; }
   if (V.f === 'DBL' && D.admin) { document.getElementById('app').innerHTML = h + panneauDbl(); return; }
   if (V.f === 'AAC' && D.admin) { document.getElementById('app').innerHTML = h + panneauAAC(); return; }
   if (ferJ && (V.vue === 'planning' || V.vue === 'details')) { document.getElementById('app').innerHTML = h + '<div class="vide">Jour férié (' + esc(ferJ.nom) + ') : pas de leçon.</div>'; return; }
@@ -665,6 +669,13 @@ function panneauRep(){
     return '<div class="at" style="border-left-color:#c9a227"><div class="at-n"><b>' + esc(r.nom) + '</b></div>' +
       '<div class="at-i">' + esc([r.moniteur || 'moniteur ?', d ? 'ajourné le ' + frD(r.date) + (sem !== null ? ' (il y a ' + (sem < 1 ? 'moins d’une semaine' : sem + ' semaine' + (sem > 1 ? 's' : '')) + ')' : '') : ''].filter(Boolean).join(' · ')) + '</div>' +
       '<div class="at-s"><button class="at-p" style="border-style:solid;background:#fff8e1;color:#6b5300;border-color:#c9a227" onclick="repasse(this,&quot;' + esc(r.nom) + '&quot;)">🎯 Nouvelle date d’examen → Prépa examen</button></div></div>';
+  }).join('');
+}
+function panneauTerm(){
+  var L = (D.retires || []).filter(function(r){ return r.statut === 'Retiré – Formation terminée'; }).sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); });
+  if (!L.length) return '<div class="vide">Aucun élève en formation terminée.</div>';
+  return '<div class="at-t" style="color:#00695c">🎉 ' + L.length + ' élève' + (L.length > 1 ? 's' : '') + ' en formation terminée :</div>' + L.map(function(r){
+    return '<div class="at" style="border-left-color:#00897b"><div class="at-n"><b>' + esc(r.nom) + '</b></div><div class="at-i">' + esc([r.moniteur || '', r.date ? 'depuis le ' + frD(r.date) : ''].filter(Boolean).join(' · ')) + '</div></div>';
   }).join('');
 }
 function repasse(b, nom){
